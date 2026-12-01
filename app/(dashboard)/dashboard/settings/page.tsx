@@ -13,18 +13,23 @@ import {
   Check,
   Loader2,
   ExternalLink,
+  KeyRound,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import { saveBrandPresetAction, getBrandPresetsAction } from "@/lib/actions/presets";
+import { getProviderStatusAction, type ProviderStatus } from "@/lib/actions/providers";
+import { getSavedApiKeys, saveApiKeys } from "@/lib/image-client";
 
 const PLANS = [
-  { id: "free", name: "Free", price: "$0", credits: 20, current: true, features: ["20 free starter credits", "Gemini 2.0 Flash generation", "Standard resolution exports"] },
-  { id: "starter", name: "Starter", price: "$19", credits: 200, current: false, features: ["200 credits/mo", "FLUX 1.1 Pro & Imagen 3", "No watermark", "High resolution", "Priority queue"] },
+  { id: "free", name: "Free", price: "$0", credits: 20, current: true, features: ["20 free starter credits", "Gemini 2.5 Flash Image", "Standard resolution exports"] },
+  { id: "starter", name: "Starter", price: "$19", credits: 200, current: false, features: ["200 credits/mo", "FLUX Kontext Pro & Gemini 3.1", "No watermark", "High resolution", "Priority queue"] },
   { id: "pro", name: "Pro", price: "$49", credits: 800, current: false, highlight: true, features: ["800 credits/mo", "4× ESRGAN upscaling", "Brand Model locking", "All AI providers", "Priority queue"] },
   { id: "business", name: "Business", price: "$149", credits: 3000, current: false, features: ["3,000 credits/mo", "4× ESRGAN upscaling", "Unlimited Brand Presets", "Batch generation", "API access"] },
 ];
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<"profile" | "brand" | "billing">("billing");
+  const [activeTab, setActiveTab] = useState<"billing" | "api-keys" | "brand" | "profile">("billing");
   const [presetName, setPresetName] = useState("My Brand Defaults");
   const [bgStyle, setBgStyle] = useState("marble-white");
   const [modelGender, setModelGender] = useState("Female");
@@ -33,13 +38,29 @@ export default function SettingsPage() {
   const [isSavingPreset, setIsSavingPreset] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
 
+  // API keys state
+  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
+  const [geminiApiKey, setGeminiApiKey] = useState("");
+  const [falKey, setFalKey] = useState("");
+
   const tabs = [
     { id: "billing" as const, label: "Billing & Credits", icon: CreditCard },
+    { id: "api-keys" as const, label: "AI API Keys", icon: KeyRound },
     { id: "brand" as const, label: "Brand Presets", icon: Palette },
     { id: "profile" as const, label: "Profile", icon: User },
   ];
 
   useEffect(() => {
+    getProviderStatusAction().then((status) => {
+      setProviderStatus(status);
+      if (typeof window !== "undefined" && window.location.hash === "#api-keys") {
+        setActiveTab("api-keys");
+      }
+      const saved = getSavedApiKeys();
+      if (saved.geminiApiKey) setGeminiApiKey(saved.geminiApiKey);
+      if (saved.falKey) setFalKey(saved.falKey);
+    });
+
     getBrandPresetsAction().then((res) => {
       if (res.presets && res.presets.length > 0) {
         const p = res.presets[0].presetJson as Record<string, string>;
@@ -50,6 +71,11 @@ export default function SettingsPage() {
       }
     });
   }, []);
+
+  const handleSaveApiKeys = () => {
+    saveApiKeys({ geminiApiKey, falKey });
+    toast.success("AI provider keys saved for this browser session!");
+  };
 
   const handleSavePreset = async () => {
     setIsSavingPreset(true);
@@ -126,6 +152,111 @@ export default function SettingsPage() {
           </button>
         ))}
       </div>
+
+      {/* API Keys Tab */}
+      {activeTab === "api-keys" && (
+        <div id="api-keys" className="card" style={{ padding: 24 }}>
+          <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 6 }}>AI Image Generation Providers</h2>
+          <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginBottom: 20 }}>
+            Configure at least one real image-to-image provider below (or set <code>GEMINI_API_KEY</code> / <code>FAL_KEY</code> in your server <code>.env.local</code>) so ZoneX transforms your actual uploaded products.
+          </p>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            {/* Google Gemini */}
+            <div style={{ padding: 16, borderRadius: 10, background: "var(--bg-raised)", border: "1px solid var(--border-subtle)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                <label style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                  Google Gemini API Key (<code>GEMINI_API_KEY</code>)
+                </label>
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontSize: "0.72rem",
+                    fontWeight: 600,
+                    color: providerStatus?.geminiConfigured || geminiApiKey ? "#4ade80" : "#fbbf24",
+                  }}
+                >
+                  {providerStatus?.geminiConfigured ? (
+                    <><CheckCircle2 size={13} /> Configured on server</>
+                  ) : geminiApiKey ? (
+                    <><CheckCircle2 size={13} /> Configured locally</>
+                  ) : (
+                    <><AlertCircle size={13} /> Not configured</>
+                  )}
+                </span>
+              </div>
+              <input
+                type="password"
+                className="input-base"
+                placeholder="AIza..."
+                value={geminiApiKey}
+                onChange={(e) => setGeminiApiKey(e.target.value)}
+              />
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
+                Powers Gemini 2.5 Flash Image & Gemini 3.1 Flash Image. Get a key at{" "}
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>
+                  aistudio.google.com/apikey
+                </a>.
+              </p>
+            </div>
+
+            {/* fal.ai */}
+            <div style={{ padding: 16, borderRadius: 10, background: "var(--bg-raised)", border: "1px solid var(--border-subtle)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                <label style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                  fal.ai API Key (<code>FAL_KEY</code>)
+                </label>
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontSize: "0.72rem",
+                    fontWeight: 600,
+                    color: providerStatus?.falConfigured || falKey ? "#4ade80" : "#fbbf24",
+                  }}
+                >
+                  {providerStatus?.falConfigured ? (
+                    <><CheckCircle2 size={13} /> Configured on server</>
+                  ) : falKey ? (
+                    <><CheckCircle2 size={13} /> Configured locally</>
+                  ) : (
+                    <><AlertCircle size={13} /> Not configured</>
+                  )}
+                </span>
+              </div>
+              <input
+                type="password"
+                className="input-base"
+                placeholder="key_id:key_secret"
+                value={falKey}
+                onChange={(e) => setFalKey(e.target.value)}
+              />
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
+                Powers FLUX Kontext Pro (image-to-image) and 4× ESRGAN upscaling. Get a key at{" "}
+                <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>
+                  fal.ai/dashboard/keys
+                </a>.
+              </p>
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <button
+                onClick={handleSaveApiKeys}
+                className="btn-primary"
+                style={{ display: "flex", alignItems: "center", gap: 6 }}
+              >
+                <Save size={14} /> Save Keys Locally
+              </button>
+              <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+                For production deployments, set keys as environment variables in <code>.env.local</code> or Vercel.
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Billing Tab */}
       {activeTab === "billing" && (

@@ -1,5 +1,7 @@
 import { Sidebar } from "@/components/dashboard/Sidebar";
 
+export const maxDuration = 60;
+
 export default function DashboardLayout({
   children,
 }: {

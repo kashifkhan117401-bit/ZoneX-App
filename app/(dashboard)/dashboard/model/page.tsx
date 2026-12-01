@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useCallback, useEffect } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import {
   Users,
@@ -14,12 +15,21 @@ import {
   Sparkle,
   BookmarkCheck,
   FolderPlus,
+  AlertTriangle,
+  KeyRound,
 } from "lucide-react";
 import { UploadZone } from "@/components/shared/UploadZone";
 import { generateModelAction, type ImageProvider } from "@/lib/actions/generate-model";
 import { upscaleAction } from "@/lib/actions/upscale";
+import { getProviderStatusAction, type ProviderStatus } from "@/lib/actions/providers";
 import { ProviderSelector, PROVIDERS } from "@/components/canvas/ProviderSelector";
-import { fileToBase64 } from "@/lib/gemini";
+import {
+  prepareProductImage,
+  splitDataUrl,
+  downloadGeneratedImage,
+  getSavedApiKeys,
+  recordLocalGeneration,
+} from "@/lib/image-client";
 import { getProjectsAction, type ProjectItem } from "@/lib/actions/projects";
 
 // ──────────────────────────────────────────────────────────
@@ -67,6 +77,7 @@ export default function ModelPage() {
   const [productFile, setProductFile] = useState<File | null>(null);
   const [productPreviewUrl, setProductPreviewUrl] = useState("");
   const [generatedUrl, setGeneratedUrl] = useState("");
+  const [generationError, setGenerationError] = useState("");
   const [isPending, startTransition] = useTransition();
   const [lockedConfig, setLockedConfig] = useState(false);
   const [provider, setProvider] = useState<ImageProvider>("gemini-2.5");
@@ -74,6 +85,8 @@ export default function ModelPage() {
   const [isUpscaled, setIsUpscaled] = useState(false);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [selectedProject, setSelectedProject] = useState<string>("");
+  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
+  const [localKeysReady, setLocalKeysReady] = useState({ gemini: false, fal: false });
 
   // Model config
   const [gender, setGender] = useState("Female");
@@ -92,26 +105,45 @@ export default function ModelPage() {
       if (res.data) setProjects(res.data);
     });
 
-    const saved = localStorage.getItem("zonex_brand_model");
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (parsed.gender) setGender(parsed.gender);
-        if (parsed.ethnicity) setEthnicity(parsed.ethnicity);
-        if (parsed.ageRange) setAgeRange(parsed.ageRange);
-        if (parsed.bodyType) setBodyType(parsed.bodyType);
-        if (parsed.hairStyle) setHairStyle(parsed.hairStyle);
-        setLockedConfig(true);
-      } catch {
-        // ignore
+    getProviderStatusAction().then((status) => {
+      const savedKeys = getSavedApiKeys();
+      const hasLocalGemini = Boolean(savedKeys.geminiApiKey);
+      const hasLocalFal = Boolean(savedKeys.falKey);
+      setLocalKeysReady({ gemini: hasLocalGemini, fal: hasLocalFal });
+      setProviderStatus(status);
+
+      const geminiReadyNow = status.geminiConfigured || hasLocalGemini;
+      const falReadyNow = status.falConfigured || hasLocalFal;
+      if (!geminiReadyNow && falReadyNow) {
+        setProvider("fal-flux");
       }
-    }
+
+      const saved = localStorage.getItem("zonex_brand_model");
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.gender) setGender(parsed.gender);
+          if (parsed.ethnicity) setEthnicity(parsed.ethnicity);
+          if (parsed.ageRange) setAgeRange(parsed.ageRange);
+          if (parsed.bodyType) setBodyType(parsed.bodyType);
+          if (parsed.hairStyle) setHairStyle(parsed.hairStyle);
+          setLockedConfig(true);
+        } catch {
+          // ignore
+        }
+      }
+    });
   }, []);
+
+  const geminiReady = (providerStatus?.geminiConfigured ?? false) || localKeysReady.gemini;
+  const falReady = (providerStatus?.falConfigured ?? false) || localKeysReady.fal;
+  const anyProviderReady = geminiReady || falReady;
 
   const handleFile = useCallback((file: File, url: string) => {
     setProductFile(file);
     setProductPreviewUrl(url);
     setGeneratedUrl("");
+    setGenerationError("");
     setIsUpscaled(false);
   }, []);
 
@@ -120,42 +152,92 @@ export default function ModelPage() {
       toast.error("Please upload your product image first.");
       return;
     }
+
     const providerInfo = PROVIDERS.find((p) => p.id === provider)!;
+    setGenerationError("");
+
     startTransition(async () => {
-      let base64: string | undefined;
-      let mime: string | undefined;
-      if (provider.startsWith("gemini") && productFile) {
-        try {
-          const encoded = await fileToBase64(productFile);
-          base64 = encoded.base64;
-          mime = encoded.mimeType;
-        } catch { /* non-fatal */ }
+      let base64: string;
+      let mime: string;
+
+      try {
+        if (productFile) {
+          const prepared = await prepareProductImage(productFile);
+          base64 = prepared.base64;
+          mime = prepared.mimeType;
+        } else {
+          const parsed = splitDataUrl(productPreviewUrl);
+          base64 = parsed.base64;
+          mime = parsed.mimeType;
+        }
+      } catch {
+        const msg = "Could not process the uploaded product image. Please upload a valid JPG, PNG, or WebP file.";
+        setGenerationError(msg);
+        toast.error(msg);
+        return;
       }
 
-      const toastId = toast.loading(`Creating model photoshoot with ${providerInfo.name}...`, { duration: 40000 });
-      const result = await generateModelAction({
-        productImageUrl: productPreviewUrl,
-        gender,
-        ageRange,
-        ethnicity,
-        bodyType,
-        hairStyle,
-        pose,
-        expression,
-        scene,
-        productType,
-        aspectRatio,
-        provider,
-        productImageBase64: base64,
-        productImageMime: mime,
+      const savedKeys = getSavedApiKeys();
+      const toastId = toast.loading(`Creating model photoshoot with ${providerInfo.name}...`, {
+        duration: 60000,
       });
-      toast.dismiss(toastId);
-      if (result.success && result.imageUrl) {
-        setGeneratedUrl(result.imageUrl);
-        setIsUpscaled(false);
-        toast.success(`AI model photoshoot created! (${result.creditsUsed} credits used)`);
-      } else {
-        toast.error(result.error ?? "Generation failed. Please try another provider.");
+
+      try {
+        const result = await generateModelAction({
+          gender,
+          ageRange,
+          ethnicity,
+          bodyType,
+          hairStyle,
+          pose,
+          expression,
+          scene,
+          productType,
+          aspectRatio,
+          provider,
+          productImageBase64: base64,
+          productImageMime: mime,
+          projectId: selectedProject || undefined,
+          geminiApiKey: savedKeys.geminiApiKey,
+          falApiKey: savedKeys.falKey,
+        });
+
+        toast.dismiss(toastId);
+
+        if (result.success && result.imageUrl) {
+          setGeneratedUrl(result.imageUrl);
+          setGenerationError("");
+          setIsUpscaled(false);
+
+          const sceneLabel = SCENES.find((s) => s.id === scene)?.label || scene;
+          await recordLocalGeneration({
+            id: result.id || String(Date.now()),
+            type: "model",
+            label: `${gender} · ${ethnicity} · ${sceneLabel}`,
+            imageUrl: result.imageUrl,
+            provider: result.modelUsed || providerInfo.name,
+            creditsUsed: result.creditsUsed || 2,
+            createdAt: new Date().toISOString(),
+          });
+
+          const note = result.switchedProvider
+            ? ` (auto-routed to ${result.modelUsed || result.provider})`
+            : "";
+          toast.success(`AI model photoshoot created!${note}`);
+        } else {
+          const errMsg =
+            result.error ?? "Generation failed. Check your API key or try another provider.";
+          setGenerationError(errMsg);
+          toast.error(errMsg);
+        }
+      } catch (err) {
+        toast.dismiss(toastId);
+        const errMsg =
+          err instanceof Error
+            ? err.message
+            : "Request failed. Make sure the image is under 20 MB and your API key is valid.";
+        setGenerationError(errMsg);
+        toast.error(errMsg);
       }
     });
   };
@@ -165,7 +247,8 @@ export default function ModelPage() {
     setIsUpscaling(true);
     const toastId = toast.loading("Upscaling to 4K ultra high resolution...");
     try {
-      const res = await upscaleAction(generatedUrl);
+      const savedKeys = getSavedApiKeys();
+      const res = await upscaleAction(generatedUrl, savedKeys.falKey);
       toast.dismiss(toastId);
       if (res.success && res.imageUrl) {
         setGeneratedUrl(res.imageUrl);
@@ -194,13 +277,9 @@ export default function ModelPage() {
     }
   };
 
-  const handleDownload = (format: "jpg" | "png" = "jpg") => {
+  const handleDownload = async (format: "jpg" | "png" = "png") => {
     if (!generatedUrl) return;
-    const a = document.createElement("a");
-    a.href = generatedUrl;
-    a.download = `zonex-model-${Date.now()}.${format}`;
-    a.target = "_blank";
-    a.click();
+    await downloadGeneratedImage(generatedUrl, "zonex-model", format);
     toast.success(`Downloaded as ${format.toUpperCase()}`);
   };
 
@@ -258,7 +337,7 @@ export default function ModelPage() {
               background: "rgba(34,197,94,0.06)",
               border: "1px solid rgba(34,197,94,0.2)",
               borderRadius: 10,
-              marginBottom: 24,
+              marginBottom: 20,
             }}
           >
             <Shield size={16} color="#4ade80" style={{ flexShrink: 0 }} />
@@ -266,6 +345,71 @@ export default function ModelPage() {
               <strong style={{ color: "#4ade80" }}>100% Synthetic AI Models:</strong> Generated faces are fully composite AI humans — never based on real identifiable individuals. Safe for full commercial advertising.
             </span>
           </div>
+
+          {/* Missing API Key Banner */}
+          {providerStatus && !anyProviderReady && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                padding: "12px 16px",
+                background: "rgba(245,158,11,0.08)",
+                border: "1px solid rgba(245,158,11,0.3)",
+                borderRadius: 10,
+                marginBottom: 20,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <KeyRound size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
+                  <strong style={{ color: "#fbbf24" }}>API key required for live AI generation:</strong> Add{" "}
+                  <code>GEMINI_API_KEY</code> or <code>FAL_KEY</code> in <code>.env.local</code> or configure it in Settings.
+                </span>
+              </div>
+              <Link
+                href="/dashboard/settings#api-keys"
+                className="btn-secondary"
+                style={{ fontSize: "0.74rem", padding: "6px 12px", whiteSpace: "nowrap", textDecoration: "none" }}
+              >
+                Configure Keys
+              </Link>
+            </div>
+          )}
+
+          {/* Error Banner */}
+          {generationError && !isPending && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: 12,
+                padding: "12px 16px",
+                background: "rgba(239,68,68,0.08)",
+                border: "1px solid rgba(239,68,68,0.35)",
+                borderRadius: 10,
+                marginBottom: 20,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <AlertTriangle size={16} color="#f87171" style={{ flexShrink: 0, marginTop: 2 }} />
+                <div style={{ fontSize: "0.8rem", color: "#fecaca", lineHeight: 1.45 }}>
+                  {generationError}
+                </div>
+              </div>
+              {generationError.toLowerCase().includes("api key") && (
+                <Link
+                  href="/dashboard/settings#api-keys"
+                  className="btn-secondary"
+                  style={{ fontSize: "0.74rem", padding: "5px 10px", whiteSpace: "nowrap", textDecoration: "none" }}
+                >
+                  Open API Keys
+                </Link>
+              )}
+            </div>
+          )}
 
           {/* Upload product */}
           {!generatedUrl && !isPending && (
@@ -314,7 +458,7 @@ export default function ModelPage() {
                 Synthesizing AI model photoshoot with {PROVIDERS.find((p) => p.id === provider)?.name}...
               </div>
               <div style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>
-                Generating synthetic model · Fitting product apparel & accessories · Rendering skin texture & studio lighting
+                Generating synthetic model · Fitting your exact product · Rendering skin texture & studio lighting
               </div>
               <div className="shimmer" style={{ height: 4, borderRadius: 99, marginTop: 24, width: "60%", margin: "24px auto 0" }} />
             </div>
@@ -339,6 +483,10 @@ export default function ModelPage() {
                 <img
                   src={generatedUrl}
                   alt="Generated model"
+                  onError={() => {
+                    setGenerationError("Generated image failed to load. Please click Re-shoot Pose to try again.");
+                    setGeneratedUrl("");
+                  }}
                   style={{ width: "100%", maxHeight: "620px", objectFit: "contain", display: "block", borderRadius: 12 }}
                 />
               </div>
@@ -379,7 +527,7 @@ export default function ModelPage() {
                   {lockedConfig ? "Brand Model Locked" : "Save as Brand Model"}
                 </button>
                 <button
-                  onClick={() => setGeneratedUrl("")}
+                  onClick={() => { setGeneratedUrl(""); setGenerationError(""); }}
                   className="btn-secondary"
                   style={{ display: "flex", alignItems: "center", gap: 6 }}
                 >
@@ -439,7 +587,11 @@ export default function ModelPage() {
 
         {/* AI Provider Selector */}
         <div>
-          <ProviderSelector value={provider} onChange={setProvider} />
+          <ProviderSelector
+            value={provider}
+            onChange={setProvider}
+            availability={providerStatus ? { geminiReady, falReady } : undefined}
+          />
         </div>
 
         {/* Product Type */}
@@ -546,6 +698,36 @@ export default function ModelPage() {
                 {e}
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Body Type & Hair Style */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <div>
+            <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>
+              Body Type
+            </label>
+            <select
+              className="input-base"
+              value={bodyType}
+              onChange={(e) => setBodyType(e.target.value)}
+              style={{ fontSize: "0.75rem", padding: "6px 8px" }}
+            >
+              {BODY_TYPES.map((b) => <option key={b} value={b}>{b}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>
+              Hair Style
+            </label>
+            <select
+              className="input-base"
+              value={hairStyle}
+              onChange={(e) => setHairStyle(e.target.value)}
+              style={{ fontSize: "0.75rem", padding: "6px 8px" }}
+            >
+              {HAIR_STYLES.map((h) => <option key={h} value={h}>{h}</option>)}
+            </select>
           </div>
         </div>
 

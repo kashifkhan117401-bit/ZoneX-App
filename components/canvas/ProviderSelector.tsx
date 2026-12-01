@@ -27,21 +27,21 @@ export const PROVIDERS: ProviderOption[] = [
   {
     id: "gemini-3.1",
     name: "Gemini 3.1 Flash Image",
-    model: "gemini-3.1-flash-image",
+    model: "gemini-3.1-flash-image-preview",
     badge: "Google AI Ultra",
     badgeColor: "purple",
     credits: "2 cr",
-    description: "Google's highest fidelity photorealistic model.",
+    description: "Google's highest fidelity photorealistic image engine.",
     needsKey: "GEMINI_API_KEY",
   },
   {
     id: "fal-flux",
-    name: "FLUX 1.1 Pro",
-    model: "fal-ai/flux-pro/v1.1",
+    name: "FLUX Kontext Pro",
+    model: "fal-ai/flux-pro/kontext",
     badge: "fal.ai",
     badgeColor: "blue",
     credits: "2 cr",
-    description: "Studio-grade commercial product rendering.",
+    description: "Image-to-image product preservation & studio rendering.",
     needsKey: "FAL_KEY",
   },
 ];
@@ -50,17 +50,21 @@ const BADGE_STYLES: Record<
   "blue" | "green" | "purple",
   { bg: string; border: string; color: string }
 > = {
-  blue:   { bg: "rgba(26,95,248,0.12)",   border: "rgba(26,95,248,0.3)",   color: "#60a5fa" },
-  green:  { bg: "rgba(34,197,94,0.10)",   border: "rgba(34,197,94,0.3)",   color: "#4ade80" },
-  purple: { bg: "rgba(139,92,246,0.12)",  border: "rgba(139,92,246,0.3)",  color: "#a78bfa" },
+  blue: { bg: "rgba(26,95,248,0.12)", border: "rgba(26,95,248,0.3)", color: "#60a5fa" },
+  green: { bg: "rgba(34,197,94,0.10)", border: "rgba(34,197,94,0.3)", color: "#4ade80" },
+  purple: { bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.3)", color: "#a78bfa" },
 };
 
 interface ProviderSelectorProps {
   value: ImageProvider;
   onChange: (p: ImageProvider) => void;
+  availability?: {
+    geminiReady: boolean;
+    falReady: boolean;
+  };
 }
 
-export function ProviderSelector({ value, onChange }: ProviderSelectorProps) {
+export function ProviderSelector({ value, onChange, availability }: ProviderSelectorProps) {
   return (
     <div>
       <label
@@ -78,6 +82,12 @@ export function ProviderSelector({ value, onChange }: ProviderSelectorProps) {
         {PROVIDERS.map((p) => {
           const selected = value === p.id;
           const badge = BADGE_STYLES[p.badgeColor];
+          const isReady = availability
+            ? p.needsKey === "GEMINI_API_KEY"
+              ? availability.geminiReady
+              : availability.falReady
+            : undefined;
+
           return (
             <button
               key={p.id}
@@ -116,7 +126,7 @@ export function ProviderSelector({ value, onChange }: ProviderSelectorProps) {
 
               {/* Info */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 2 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 2, flexWrap: "wrap" }}>
                   <span
                     style={{
                       fontSize: "0.8rem",
@@ -139,6 +149,20 @@ export function ProviderSelector({ value, onChange }: ProviderSelectorProps) {
                   >
                     {p.badge}
                   </span>
+                  {isReady !== undefined && (
+                    <span
+                      style={{
+                        fontSize: "0.58rem",
+                        fontWeight: 600,
+                        padding: "1px 5px",
+                        borderRadius: 99,
+                        background: isReady ? "rgba(34,197,94,0.12)" : "rgba(245,158,11,0.12)",
+                        color: isReady ? "#4ade80" : "#fbbf24",
+                      }}
+                    >
+                      {isReady ? "Ready" : "Key needed"}
+                    </span>
+                  )}
                 </div>
                 <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   {p.description}
@@ -156,6 +180,7 @@ export function ProviderSelector({ value, onChange }: ProviderSelectorProps) {
                   border: `1px solid ${selected ? badge.border : "var(--border-subtle)"}`,
                   color: selected ? badge.color : "var(--text-muted)",
                   flexShrink: 0,
+                  marginRight: selected ? 10 : 0,
                 }}
               >
                 {p.credits}
