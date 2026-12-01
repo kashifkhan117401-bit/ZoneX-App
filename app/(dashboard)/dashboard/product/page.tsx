@@ -38,7 +38,7 @@ const BACKGROUNDS = [
   { id: "marble-white", label: "White Marble", prompt: "white marble surface, bright studio lighting, soft reflections" },
   { id: "wood-oak", label: "Oak Wood", prompt: "warm oak wood table surface, natural side lighting" },
   { id: "minimalist-studio", label: "Studio White", prompt: "clean white studio backdrop, soft diffused lighting, professional" },
-  { id: "gradient-dark", label: "Dark Gradient", prompt: "deep navy to black gradient background, dramatic lighting" },
+  { id: "gradient-dark", label: "Dark Gradient", prompt: "deep charcoal to black gradient background, dramatic lighting" },
   { id: "gradient-warm", label: "Warm Gradient", prompt: "warm peach to coral gradient background, soft glow" },
   { id: "outdoor-nature", label: "Outdoor Nature", prompt: "lush green outdoor setting, dappled sunlight, bokeh background" },
   { id: "cafe", label: "Café Scene", prompt: "cozy café table, warm ambient light, blurred background" },
@@ -194,7 +194,7 @@ export default function ProductPage() {
           const note = result.switchedProvider
             ? ` (auto-routed to ${result.modelUsed || result.provider})`
             : "";
-          toast.success(`Product photo generated!${note}`);
+          toast.success(`Product photo created!${note}`);
         } else {
           const errMsg =
             result.error ?? "Generation failed. Check your API key or try another provider.";
@@ -251,7 +251,7 @@ export default function ProductPage() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                <Camera size={22} color="var(--brand-400)" />
+                <Camera size={22} color="#ffffff" />
                 <h1 style={{ fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>Product Photography</h1>
                 <span className="badge badge-blue" style={{ fontSize: "0.65rem" }}>
                   {PROVIDERS.find((p) => p.id === provider)?.credits} / image
@@ -270,10 +270,10 @@ export default function ProductPage() {
                   padding: "5px 12px",
                   borderRadius: 6,
                   border: "none",
-                  background: !isBatchMode ? "var(--brand-500)" : "transparent",
-                  color: "white",
+                  background: !isBatchMode ? "#ffffff" : "transparent",
+                  color: !isBatchMode ? "#000000" : "#ffffff",
                   fontSize: "0.75rem",
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: "pointer",
                 }}
               >
@@ -285,10 +285,10 @@ export default function ProductPage() {
                   padding: "5px 12px",
                   borderRadius: 6,
                   border: "none",
-                  background: isBatchMode ? "var(--brand-500)" : "transparent",
-                  color: "white",
+                  background: isBatchMode ? "#ffffff" : "transparent",
+                  color: isBatchMode ? "#000000" : "#ffffff",
                   fontSize: "0.75rem",
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -309,16 +309,16 @@ export default function ProductPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "12px 16px",
-                background: "rgba(245,158,11,0.08)",
-                border: "1px solid rgba(245,158,11,0.3)",
+                background: "rgba(255,255,255,0.05)",
+                border: "1px solid rgba(255,255,255,0.28)",
                 borderRadius: 10,
                 marginBottom: 20,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <KeyRound size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
+                <KeyRound size={16} color="#ffffff" style={{ flexShrink: 0 }} />
                 <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  <strong style={{ color: "#fbbf24" }}>API key required for live AI generation:</strong> Add{" "}
+                  <strong style={{ color: "#ffffff" }}>API key required for live generation:</strong> Add{" "}
                   <code>GEMINI_API_KEY</code> or <code>FAL_KEY</code> in <code>.env.local</code> or configure it in Settings.
                 </span>
               </div>
@@ -341,15 +341,15 @@ export default function ProductPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "12px 16px",
-                background: "rgba(239,68,68,0.08)",
-                border: "1px solid rgba(239,68,68,0.35)",
+                background: "rgba(255,255,255,0.07)",
+                border: "1px solid rgba(255,255,255,0.45)",
                 borderRadius: 10,
                 marginBottom: 20,
               }}
             >
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                <AlertTriangle size={16} color="#f87171" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: "0.8rem", color: "#fecaca", lineHeight: 1.45 }}>
+                <AlertTriangle size={16} color="#ffffff" style={{ flexShrink: 0, marginTop: 2 }} />
+                <div style={{ fontSize: "0.8rem", color: "#ffffff", lineHeight: 1.45 }}>
                   {generationError}
                 </div>
               </div>
@@ -407,7 +407,7 @@ export default function ProductPage() {
                 padding: 60,
                 textAlign: "center",
                 marginBottom: 24,
-                background: "linear-gradient(135deg, rgba(26,95,248,0.06), rgba(139,92,246,0.04))",
+                background: "#0f0f0f",
               }}
             >
               <div style={{ position: "relative", display: "inline-block", marginBottom: 20 }}>
@@ -415,15 +415,15 @@ export default function ProductPage() {
                   style={{
                     width: 64,
                     height: 64,
-                    border: "2px solid rgba(26,95,248,0.2)",
-                    borderTop: "2px solid var(--brand-500)",
+                    border: "2px solid rgba(255,255,255,0.18)",
+                    borderTop: "2px solid #ffffff",
                     borderRadius: "50%",
                     animation: "spin-slow 1s linear infinite",
                   }}
                 />
                 <Sparkles
                   size={22}
-                  color="var(--brand-400)"
+                  color="#ffffff"
                   style={{
                     position: "absolute",
                     top: "50%",
@@ -436,7 +436,7 @@ export default function ProductPage() {
                 Generating with {PROVIDERS.find((p) => p.id === provider)?.name}...
               </div>
               <div style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>
-                Preserving your exact product · Compositing scene · Simulating optical reflections & studio lighting
+                Preserving your exact product · Compositing scene · Simulating studio reflections & lighting
               </div>
               <div className="shimmer" style={{ height: 4, borderRadius: 99, marginTop: 24, width: "60%", margin: "24px auto 0" }} />
             </div>
@@ -453,7 +453,7 @@ export default function ProductPage() {
                     className={!showComparison ? "btn-primary" : "btn-secondary"}
                     style={{ padding: "7px 16px", fontSize: "0.8rem" }}
                   >
-                    AI Result
+                    Result
                   </button>
                   {productPreviewUrl && (
                     <button
@@ -467,7 +467,7 @@ export default function ProductPage() {
                 </div>
 
                 {isUpscaled && (
-                  <span className="badge badge-purple" style={{ fontSize: "0.7rem", display: "flex", alignItems: "center", gap: 4 }}>
+                  <span className="badge badge-green" style={{ fontSize: "0.7rem", display: "flex", alignItems: "center", gap: 4 }}>
                     <Sparkle size={11} /> 4K Upscaled
                   </span>
                 )}
@@ -506,8 +506,8 @@ export default function ProductPage() {
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
-                    border: isUpscaled ? "1px solid rgba(139,92,246,0.4)" : undefined,
-                    color: isUpscaled ? "#a78bfa" : undefined,
+                    border: isUpscaled ? "1px solid #ffffff" : undefined,
+                    color: isUpscaled ? "#ffffff" : undefined,
                   }}
                 >
                   {isUpscaling ? <Loader2 size={15} className="animate-spin" /> : <Maximize2 size={15} />}
@@ -549,11 +549,11 @@ export default function ProductPage() {
         <div>
           <h2 style={{ fontSize: "0.95rem", fontWeight: 700, margin: "0 0 4px" }}>Scene & Styling</h2>
           <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
-            Configure environment, camera angle, and AI model provider.
+            Configure environment, camera angle, and rendering provider.
           </p>
         </div>
 
-        {/* AI Provider Selector */}
+        {/* Provider Selector */}
         <div>
           <ProviderSelector
             value={provider}
@@ -575,11 +575,11 @@ export default function ProductPage() {
                 style={{
                   padding: "9px 12px",
                   borderRadius: 8,
-                  border: `1px solid ${selectedBg === bg.id ? "var(--brand-500)" : "var(--border-default)"}`,
-                  background: selectedBg === bg.id ? "rgba(26,95,248,0.12)" : "var(--bg-input)",
-                  color: selectedBg === bg.id ? "#60a5fa" : "var(--text-secondary)",
+                  border: `1px solid ${selectedBg === bg.id ? "#ffffff" : "var(--border-default)"}`,
+                  background: selectedBg === bg.id ? "#ffffff" : "var(--bg-input)",
+                  color: selectedBg === bg.id ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.78rem",
-                  fontWeight: selectedBg === bg.id ? 600 : 400,
+                  fontWeight: selectedBg === bg.id ? 700 : 400,
                   cursor: "pointer",
                   textAlign: "left",
                   transition: "all 0.15s",
@@ -594,7 +594,7 @@ export default function ProductPage() {
             <textarea
               className="input-base"
               rows={3}
-              placeholder="Describe your custom background scene (e.g. on a wet black slate tile with neon magenta side rim lighting)..."
+              placeholder="Describe your custom background scene (e.g. on a matte black slate surface with crisp studio rim lighting)..."
               value={customBgPrompt}
               onChange={(e) => setCustomBgPrompt(e.target.value)}
               style={{ marginTop: 10, fontSize: "0.78rem" }}
@@ -615,11 +615,11 @@ export default function ProductPage() {
                 style={{
                   padding: "6px 12px",
                   borderRadius: 7,
-                  border: `1px solid ${selectedAngle === a.id ? "var(--brand-500)" : "var(--border-default)"}`,
-                  background: selectedAngle === a.id ? "rgba(26,95,248,0.12)" : "var(--bg-input)",
-                  color: selectedAngle === a.id ? "#60a5fa" : "var(--text-secondary)",
+                  border: `1px solid ${selectedAngle === a.id ? "#ffffff" : "var(--border-default)"}`,
+                  background: selectedAngle === a.id ? "#ffffff" : "var(--bg-input)",
+                  color: selectedAngle === a.id ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.75rem",
-                  fontWeight: selectedAngle === a.id ? 600 : 400,
+                  fontWeight: selectedAngle === a.id ? 700 : 400,
                   cursor: "pointer",
                   transition: "all 0.15s",
                 }}
@@ -643,18 +643,18 @@ export default function ProductPage() {
                 style={{
                   padding: "8px 10px",
                   borderRadius: 7,
-                  border: `1px solid ${selectedRatio === r.id ? "var(--brand-500)" : "var(--border-default)"}`,
-                  background: selectedRatio === r.id ? "rgba(26,95,248,0.12)" : "var(--bg-input)",
-                  color: selectedRatio === r.id ? "#60a5fa" : "var(--text-secondary)",
+                  border: `1px solid ${selectedRatio === r.id ? "#ffffff" : "var(--border-default)"}`,
+                  background: selectedRatio === r.id ? "#ffffff" : "var(--bg-input)",
+                  color: selectedRatio === r.id ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.75rem",
-                  fontWeight: selectedRatio === r.id ? 600 : 400,
+                  fontWeight: selectedRatio === r.id ? 700 : 400,
                   cursor: "pointer",
                   textAlign: "left",
                   transition: "all 0.15s",
                 }}
               >
                 <div style={{ fontWeight: 700, marginBottom: 1 }}>{r.id}</div>
-                <div style={{ fontSize: "0.65rem", color: "var(--text-muted)" }}>{r.sub}</div>
+                <div style={{ fontSize: "0.65rem", color: selectedRatio === r.id ? "rgba(0,0,0,0.65)" : "var(--text-muted)" }}>{r.sub}</div>
               </button>
             ))}
           </div>

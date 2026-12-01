@@ -24,7 +24,7 @@ import { getSavedApiKeys, saveApiKeys } from "@/lib/image-client";
 const PLANS = [
   { id: "free", name: "Free", price: "$0", credits: 20, current: true, features: ["20 free starter credits", "Gemini 2.5 Flash Image", "Standard resolution exports"] },
   { id: "starter", name: "Starter", price: "$19", credits: 200, current: false, features: ["200 credits/mo", "FLUX Kontext Pro & Gemini 3.1", "No watermark", "High resolution", "Priority queue"] },
-  { id: "pro", name: "Pro", price: "$49", credits: 800, current: false, highlight: true, features: ["800 credits/mo", "4× ESRGAN upscaling", "Brand Model locking", "All AI providers", "Priority queue"] },
+  { id: "pro", name: "Pro", price: "$49", credits: 800, current: false, highlight: true, features: ["800 credits/mo", "4× ESRGAN upscaling", "Brand Model locking", "All studio providers", "Priority queue"] },
   { id: "business", name: "Business", price: "$149", credits: 3000, current: false, features: ["3,000 credits/mo", "4× ESRGAN upscaling", "Unlimited Brand Presets", "Batch generation", "API access"] },
 ];
 
@@ -45,7 +45,7 @@ export default function SettingsPage() {
 
   const tabs = [
     { id: "billing" as const, label: "Billing & Credits", icon: CreditCard },
-    { id: "api-keys" as const, label: "AI API Keys", icon: KeyRound },
+    { id: "api-keys" as const, label: "API Keys", icon: KeyRound },
     { id: "brand" as const, label: "Brand Presets", icon: Palette },
     { id: "profile" as const, label: "Profile", icon: User },
   ];
@@ -74,7 +74,7 @@ export default function SettingsPage() {
 
   const handleSaveApiKeys = () => {
     saveApiKeys({ geminiApiKey, falKey });
-    toast.success("AI provider keys saved for this browser session!");
+    toast.success("Provider keys saved for this browser session!");
   };
 
   const handleSavePreset = async () => {
@@ -139,11 +139,11 @@ export default function SettingsPage() {
               padding: "9px 16px",
               border: "none",
               background: "transparent",
-              color: activeTab === t.id ? "white" : "var(--text-secondary)",
-              fontWeight: activeTab === t.id ? 600 : 400,
+              color: activeTab === t.id ? "#ffffff" : "var(--text-secondary)",
+              fontWeight: activeTab === t.id ? 700 : 400,
               fontSize: "0.87rem",
               cursor: "pointer",
-              borderBottom: activeTab === t.id ? "2px solid var(--brand-500)" : "2px solid transparent",
+              borderBottom: activeTab === t.id ? "2px solid #ffffff" : "2px solid transparent",
               marginBottom: -1,
               transition: "all 0.15s",
             }}
@@ -156,9 +156,9 @@ export default function SettingsPage() {
       {/* API Keys Tab */}
       {activeTab === "api-keys" && (
         <div id="api-keys" className="card" style={{ padding: 24 }}>
-          <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 6 }}>AI Image Generation Providers</h2>
+          <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 6 }}>Image Generation Providers</h2>
           <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginBottom: 20 }}>
-            Configure at least one real image-to-image provider below (or set <code>GEMINI_API_KEY</code> / <code>FAL_KEY</code> in your server <code>.env.local</code>) so ZoneX transforms your actual uploaded products.
+            Configure at least one image-to-image provider below (or set <code>GEMINI_API_KEY</code> / <code>FAL_KEY</code> in your server <code>.env.local</code>) so ZoneX transforms your actual uploaded products.
           </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -175,7 +175,7 @@ export default function SettingsPage() {
                     gap: 4,
                     fontSize: "0.72rem",
                     fontWeight: 600,
-                    color: providerStatus?.geminiConfigured || geminiApiKey ? "#4ade80" : "#fbbf24",
+                    color: providerStatus?.geminiConfigured || geminiApiKey ? "#ffffff" : "var(--text-muted)",
                   }}
                 >
                   {providerStatus?.geminiConfigured ? (
@@ -196,7 +196,7 @@ export default function SettingsPage() {
               />
               <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
                 Powers Gemini 2.5 Flash Image & Gemini 3.1 Flash Image. Get a key at{" "}
-                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "#ffffff", textDecoration: "underline" }}>
                   aistudio.google.com/apikey
                 </a>.
               </p>
@@ -215,7 +215,7 @@ export default function SettingsPage() {
                     gap: 4,
                     fontSize: "0.72rem",
                     fontWeight: 600,
-                    color: providerStatus?.falConfigured || falKey ? "#4ade80" : "#fbbf24",
+                    color: providerStatus?.falConfigured || falKey ? "#ffffff" : "var(--text-muted)",
                   }}
                 >
                   {providerStatus?.falConfigured ? (
@@ -236,7 +236,7 @@ export default function SettingsPage() {
               />
               <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
                 Powers FLUX Kontext Pro (image-to-image) and 4× ESRGAN upscaling. Get a key at{" "}
-                <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>
+                <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener noreferrer" style={{ color: "#ffffff", textDecoration: "underline" }}>
                   fal.ai/dashboard/keys
                 </a>.
               </p>
@@ -267,8 +267,8 @@ export default function SettingsPage() {
             style={{
               padding: 24,
               marginBottom: 28,
-              background: "linear-gradient(135deg, rgba(26,95,248,0.12), rgba(139,92,246,0.08))",
-              border: "1px solid rgba(26,95,248,0.3)",
+              background: "#121212",
+              border: "1px solid var(--border-default)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -281,18 +281,18 @@ export default function SettingsPage() {
                   width: 52,
                   height: 52,
                   borderRadius: 12,
-                  background: "linear-gradient(135deg, var(--brand-500), var(--accent-500))",
+                  background: "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
                 }}
               >
-                <Zap size={26} color="white" />
+                <Zap size={26} color="#000000" />
               </div>
               <div>
                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginBottom: 2 }}>Current balance</div>
-                <div style={{ fontSize: "2rem", fontWeight: 800, color: "white" }}>
+                <div style={{ fontSize: "2rem", fontWeight: 800, color: "#ffffff" }}>
                   20 <span style={{ fontSize: "1rem", fontWeight: 400, color: "var(--text-secondary)" }}>credits</span>
                 </div>
                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Free plan · resets monthly</div>
@@ -317,10 +317,8 @@ export default function SettingsPage() {
               <div
                 key={plan.name}
                 style={{
-                  background: plan.highlight
-                    ? "linear-gradient(160deg, rgba(26,95,248,0.14), rgba(139,92,246,0.10))"
-                    : "var(--bg-raised)",
-                  border: `1px solid ${plan.highlight ? "rgba(26,95,248,0.4)" : plan.current ? "rgba(34,197,94,0.4)" : "var(--border-subtle)"}`,
+                  background: plan.highlight ? "#181818" : "var(--bg-raised)",
+                  border: `1px solid ${plan.highlight ? "#ffffff" : plan.current ? "rgba(255,255,255,0.4)" : "var(--border-subtle)"}`,
                   borderRadius: 12,
                   padding: 20,
                   position: "relative",
@@ -332,7 +330,7 @@ export default function SettingsPage() {
                 <div>
                   {plan.highlight && (
                     <div
-                      className="badge badge-purple"
+                      className="badge badge-green"
                       style={{ position: "absolute", top: -10, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", fontSize: "0.62rem" }}
                     >
                       <Star size={9} /> Most Popular
@@ -340,8 +338,8 @@ export default function SettingsPage() {
                   )}
                   {plan.current && (
                     <div
-                      className="badge badge-green"
-                      style={{ position: "absolute", top: -10, right: 12, fontSize: "0.62rem" }}
+                      className="badge badge-blue"
+                      style={{ position: "absolute", top: -10, right: 12, fontSize: "0.62rem", background: "#000000" }}
                     >
                       <Check size={9} /> Current
                     </div>
@@ -415,10 +413,11 @@ export default function SettingsPage() {
                     style={{
                       padding: "6px 12px",
                       borderRadius: 7,
-                      border: `1px solid ${bgStyle === bg ? "var(--brand-500)" : "var(--border-default)"}`,
-                      background: bgStyle === bg ? "rgba(26,95,248,0.12)" : "var(--bg-input)",
-                      color: bgStyle === bg ? "#60a5fa" : "var(--text-secondary)",
+                      border: `1px solid ${bgStyle === bg ? "#ffffff" : "var(--border-default)"}`,
+                      background: bgStyle === bg ? "#ffffff" : "var(--bg-input)",
+                      color: bgStyle === bg ? "#000000" : "var(--text-secondary)",
                       fontSize: "0.75rem",
+                      fontWeight: bgStyle === bg ? 700 : 400,
                       cursor: "pointer",
                     }}
                   >
@@ -428,7 +427,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>Default AI Model Gender</label>
+              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>Default Model Gender</label>
               <div style={{ display: "flex", gap: 6 }}>
                 {["Female", "Male", "Non-binary"].map((g) => (
                   <button
@@ -437,10 +436,11 @@ export default function SettingsPage() {
                     style={{
                       padding: "6px 14px",
                       borderRadius: 7,
-                      border: `1px solid ${modelGender === g ? "var(--accent-500)" : "var(--border-default)"}`,
-                      background: modelGender === g ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                      color: modelGender === g ? "#a78bfa" : "var(--text-secondary)",
+                      border: `1px solid ${modelGender === g ? "#ffffff" : "var(--border-default)"}`,
+                      background: modelGender === g ? "#ffffff" : "var(--bg-input)",
+                      color: modelGender === g ? "#000000" : "var(--text-secondary)",
                       fontSize: "0.75rem",
+                      fontWeight: modelGender === g ? 700 : 400,
                       cursor: "pointer",
                     }}
                   >
@@ -459,10 +459,11 @@ export default function SettingsPage() {
                     style={{
                       padding: "6px 14px",
                       borderRadius: 7,
-                      border: `1px solid ${defaultRatio === r ? "var(--brand-500)" : "var(--border-default)"}`,
-                      background: defaultRatio === r ? "rgba(26,95,248,0.12)" : "var(--bg-input)",
-                      color: defaultRatio === r ? "#60a5fa" : "var(--text-secondary)",
+                      border: `1px solid ${defaultRatio === r ? "#ffffff" : "var(--border-default)"}`,
+                      background: defaultRatio === r ? "#ffffff" : "var(--bg-input)",
+                      color: defaultRatio === r ? "#000000" : "var(--text-secondary)",
                       fontSize: "0.75rem",
+                      fontWeight: defaultRatio === r ? 700 : 400,
                       cursor: "pointer",
                     }}
                   >
@@ -515,14 +516,14 @@ export default function SettingsPage() {
                   gap: 8,
                   alignItems: "center",
                   padding: "10px 14px",
-                  background: "rgba(34,197,94,0.06)",
-                  border: "1px solid rgba(34,197,94,0.2)",
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid var(--border-default)",
                   borderRadius: 8,
                 }}
               >
-                <Shield size={14} color="#4ade80" />
+                <Shield size={14} color="#ffffff" />
                 <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  Account protected with <strong style={{ color: "white" }}>Clerk Auth</strong>
+                  Account protected with <strong style={{ color: "#ffffff" }}>Clerk Auth</strong>
                 </span>
               </div>
             </div>

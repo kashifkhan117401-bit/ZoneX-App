@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
@@ -19,23 +18,23 @@ export default async function LandingPage() {
   const features = [
     {
       icon: Camera,
-      title: "AI Product Photography",
+      title: "Product Photography",
       desc: "Replace bland backgrounds with studio, lifestyle, or custom scenes. Photorealistic lighting, shadows, and reflections in seconds.",
-      badge: "2 credits / image",
+      badge: "1–2 credits / image",
       color: "badge-blue",
     },
     {
       icon: Users,
-      title: "AI Human Model Studio",
-      desc: "Generate fully synthetic AI models wearing, holding, or using your products. Customize gender, age, ethnicity, pose, and scene.",
-      badge: "3 credits / image",
+      title: "Human Model Studio",
+      desc: "Create photorealistic virtual models wearing, holding, or using your products. Customize gender, age, ethnicity, pose, and scene.",
+      badge: "2–3 credits / image",
       color: "badge-purple",
     },
     {
       icon: Layers,
       title: "Brand Consistency Mode",
       desc: "Lock in your virtual model's identity and reuse it across entire collections. One brand, one face, infinite shots.",
-      badge: "Coming soon",
+      badge: "Included",
       color: "badge-green",
     },
   ];
@@ -48,7 +47,7 @@ export default async function LandingPage() {
   ];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#ffffff" }}>
       {/* Nav */}
       <nav
         style={{
@@ -60,7 +59,7 @@ export default async function LandingPage() {
           position: "sticky",
           top: 0,
           zIndex: 50,
-          background: "rgba(6,6,17,0.8)",
+          background: "rgba(0,0,0,0.85)",
           backdropFilter: "blur(12px)",
         }}
       >
@@ -70,16 +69,16 @@ export default async function LandingPage() {
               width: 32,
               height: 32,
               borderRadius: 8,
-              background: "linear-gradient(135deg, var(--brand-500), var(--accent-500))",
+              background: "#ffffff",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Zap size={18} color="white" />
+            <Zap size={18} color="#000000" />
           </div>
-          <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: "1.1rem" }}>
-            Zone<span className="gradient-text">X</span>
+          <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "#ffffff" }}>
+            Zone<span style={{ color: "rgba(255,255,255,0.65)" }}>X</span>
           </span>
         </div>
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
@@ -101,35 +100,24 @@ export default async function LandingPage() {
           overflow: "hidden",
         }}
       >
-        {/* Background orbs */}
+        {/* Subtle monochrome ambient glow */}
         <div
           style={{
             position: "absolute",
             top: "10%",
-            left: "15%",
-            width: 600,
-            height: 600,
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(26,95,248,0.12) 0%, transparent 70%)",
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: "20%",
-            right: "10%",
-            width: 400,
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: 700,
             height: 400,
             borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(139,92,246,0.10) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)",
             pointerEvents: "none",
           }}
         />
 
         <div className="badge badge-blue" style={{ marginBottom: 24, display: "inline-flex" }}>
           <Sparkles size={12} />
-          Powered by FLUX 1.1 Pro · No GPU required
+          Studio-grade rendering · No physical shoot required
         </div>
 
         <h1
@@ -157,7 +145,7 @@ export default async function LandingPage() {
           }}
         >
           Upload your product. Pick a scene. Get studio-quality images in seconds.
-          Generate AI models wearing your clothing, holding your gadgets, using your cosmetics.
+          Create virtual models wearing your clothing, holding your gadgets, and showcasing your cosmetics.
         </p>
 
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
@@ -186,10 +174,10 @@ export default async function LandingPage() {
             flexWrap: "wrap",
           }}
         >
-          {[["10,000+", "Images generated"], ["~3s", "Avg generation time"], ["6", "Output formats"], ["$0.04", "Per image"]].map(
+          {[["10,000+", "Images created"], ["~3s", "Avg render time"], ["6", "Output formats"], ["$0.04", "Per image"]].map(
             ([stat, label]) => (
               <div key={label} style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "white" }}>{stat}</div>
+                <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#ffffff" }}>{stat}</div>
                 <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 2 }}>{label}</div>
               </div>
             )
@@ -228,14 +216,14 @@ export default async function LandingPage() {
                   width: 44,
                   height: 44,
                   borderRadius: 10,
-                  background: "linear-gradient(135deg, var(--brand-500), var(--accent-500))",
+                  background: "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   marginBottom: 16,
                 }}
               >
-                <f.icon size={22} color="white" />
+                <f.icon size={22} color="#000000" />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
                 <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>{f.title}</h3>
@@ -255,7 +243,7 @@ export default async function LandingPage() {
           Simple, <span className="gradient-text">credit-based</span> pricing
         </h2>
         <p style={{ textAlign: "center", color: "var(--text-secondary)", marginBottom: 48 }}>
-          Pay only for what you generate. No surprise costs.
+          Pay only for what you render. No surprise costs.
         </p>
         <div
           style={{
@@ -269,10 +257,8 @@ export default async function LandingPage() {
               key={p.name}
               className={p.highlight ? "gradient-border" : ""}
               style={{
-                background: p.highlight
-                  ? "linear-gradient(160deg, rgba(26,95,248,0.12), rgba(139,92,246,0.08))"
-                  : "var(--bg-raised)",
-                border: p.highlight ? "none" : "1px solid var(--border-subtle)",
+                background: p.highlight ? "#161616" : "var(--bg-raised)",
+                border: p.highlight ? "1px solid rgba(255,255,255,0.4)" : "1px solid var(--border-subtle)",
                 borderRadius: 14,
                 padding: 24,
                 textAlign: "center",
@@ -281,7 +267,7 @@ export default async function LandingPage() {
             >
               {p.highlight && (
                 <div
-                  className="badge badge-purple"
+                  className="badge badge-green"
                   style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap" }}
                 >
                   <Star size={10} /> Most Popular
@@ -318,7 +304,7 @@ export default async function LandingPage() {
           fontSize: "0.8rem",
         }}
       >
-        © 2025 ZoneX. All rights reserved. · AI-generated images are fully synthetic — no real people.
+        © 2025 ZoneX. All rights reserved. · Generated model photos are fully synthetic — no real people.
       </footer>
     </div>
   );

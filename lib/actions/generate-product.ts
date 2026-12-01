@@ -117,7 +117,7 @@ export async function generateProductAction(
         success: false,
         code: "MISSING_API_KEY",
         error:
-          "No AI image generation API key is configured. Add GEMINI_API_KEY or FAL_KEY in .env.local (or Settings → API Keys) to generate real product photos.",
+          "No image generation API key is configured. Add GEMINI_API_KEY or FAL_KEY in .env.local (or Settings → API Keys) to generate product photos.",
       };
     }
 

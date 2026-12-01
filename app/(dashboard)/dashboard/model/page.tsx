@@ -223,7 +223,7 @@ export default function ModelPage() {
           const note = result.switchedProvider
             ? ` (auto-routed to ${result.modelUsed || result.provider})`
             : "";
-          toast.success(`AI model photoshoot created!${note}`);
+          toast.success(`Model photoshoot created!${note}`);
         } else {
           const errMsg =
             result.error ?? "Generation failed. Check your API key or try another provider.";
@@ -270,7 +270,7 @@ export default function ModelPage() {
     setLockedConfig(nextLocked);
     if (nextLocked) {
       localStorage.setItem("zonex_brand_model", JSON.stringify({ gender, ethnicity, ageRange, bodyType, hairStyle }));
-      toast.success("AI Model locked as Brand Model! Future shoots will maintain this model.");
+      toast.success("Model locked as Brand Model! Future shoots will maintain this model.");
     } else {
       localStorage.removeItem("zonex_brand_model");
       toast.info("Brand model unlocked.");
@@ -292,14 +292,14 @@ export default function ModelPage() {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                <Users size={22} color="var(--accent-400)" />
-                <h1 style={{ fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>AI Human Model Studio</h1>
+                <Users size={22} color="#ffffff" />
+                <h1 style={{ fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>Human Model Studio</h1>
                 <span className="badge badge-purple" style={{ fontSize: "0.65rem" }}>
                   {PROVIDERS.find((p) => p.id === provider)?.credits} / render
                 </span>
               </div>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: 0 }}>
-                Generate photorealistic synthetic human models wearing or showcasing your product.
+                Create photorealistic virtual models wearing or showcasing your product.
               </p>
             </div>
 
@@ -334,15 +334,15 @@ export default function ModelPage() {
               alignItems: "center",
               gap: 10,
               padding: "10px 16px",
-              background: "rgba(34,197,94,0.06)",
-              border: "1px solid rgba(34,197,94,0.2)",
+              background: "rgba(255,255,255,0.04)",
+              border: "1px solid var(--border-default)",
               borderRadius: 10,
               marginBottom: 20,
             }}
           >
-            <Shield size={16} color="#4ade80" style={{ flexShrink: 0 }} />
+            <Shield size={16} color="#ffffff" style={{ flexShrink: 0 }} />
             <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-              <strong style={{ color: "#4ade80" }}>100% Synthetic AI Models:</strong> Generated faces are fully composite AI humans — never based on real identifiable individuals. Safe for full commercial advertising.
+              <strong style={{ color: "#ffffff" }}>100% Virtual Studio Models:</strong> Generated faces are fully synthetic composites — never based on real identifiable individuals. Safe for full commercial advertising.
             </span>
           </div>
 
@@ -355,16 +355,16 @@ export default function ModelPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "12px 16px",
-                background: "rgba(245,158,11,0.08)",
-                border: "1px solid rgba(245,158,11,0.3)",
+                background: "rgba(255,255,255,0.05)",
+                border: "1px solid rgba(255,255,255,0.28)",
                 borderRadius: 10,
                 marginBottom: 20,
               }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <KeyRound size={16} color="#fbbf24" style={{ flexShrink: 0 }} />
+                <KeyRound size={16} color="#ffffff" style={{ flexShrink: 0 }} />
                 <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  <strong style={{ color: "#fbbf24" }}>API key required for live AI generation:</strong> Add{" "}
+                  <strong style={{ color: "#ffffff" }}>API key required for live generation:</strong> Add{" "}
                   <code>GEMINI_API_KEY</code> or <code>FAL_KEY</code> in <code>.env.local</code> or configure it in Settings.
                 </span>
               </div>
@@ -387,15 +387,15 @@ export default function ModelPage() {
                 justifyContent: "space-between",
                 gap: 12,
                 padding: "12px 16px",
-                background: "rgba(239,68,68,0.08)",
-                border: "1px solid rgba(239,68,68,0.35)",
+                background: "rgba(255,255,255,0.07)",
+                border: "1px solid rgba(255,255,255,0.45)",
                 borderRadius: 10,
                 marginBottom: 20,
               }}
             >
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                <AlertTriangle size={16} color="#f87171" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: "0.8rem", color: "#fecaca", lineHeight: 1.45 }}>
+                <AlertTriangle size={16} color="#ffffff" style={{ flexShrink: 0, marginTop: 2 }} />
+                <div style={{ fontSize: "0.8rem", color: "#ffffff", lineHeight: 1.45 }}>
                   {generationError}
                 </div>
               </div>
@@ -429,7 +429,7 @@ export default function ModelPage() {
                 padding: 60,
                 textAlign: "center",
                 marginBottom: 24,
-                background: "linear-gradient(135deg, rgba(139,92,246,0.06), rgba(26,95,248,0.04))",
+                background: "#0f0f0f",
               }}
             >
               <div style={{ position: "relative", display: "inline-block", marginBottom: 20 }}>
@@ -437,15 +437,15 @@ export default function ModelPage() {
                   style={{
                     width: 64,
                     height: 64,
-                    border: "2px solid rgba(139,92,246,0.2)",
-                    borderTop: "2px solid var(--accent-500)",
+                    border: "2px solid rgba(255,255,255,0.18)",
+                    borderTop: "2px solid #ffffff",
                     borderRadius: "50%",
                     animation: "spin-slow 1s linear infinite",
                   }}
                 />
                 <Sparkles
                   size={22}
-                  color="var(--accent-400)"
+                  color="#ffffff"
                   style={{
                     position: "absolute",
                     top: "50%",
@@ -455,10 +455,10 @@ export default function ModelPage() {
                 />
               </div>
               <div style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 6 }}>
-                Synthesizing AI model photoshoot with {PROVIDERS.find((p) => p.id === provider)?.name}...
+                Creating model photoshoot with {PROVIDERS.find((p) => p.id === provider)?.name}...
               </div>
               <div style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>
-                Generating synthetic model · Fitting your exact product · Rendering skin texture & studio lighting
+                Rendering virtual model · Fitting your exact product · Matching studio lighting
               </div>
               <div className="shimmer" style={{ height: 4, borderRadius: 99, marginTop: 24, width: "60%", margin: "24px auto 0" }} />
             </div>
@@ -472,7 +472,7 @@ export default function ModelPage() {
                   <Users size={12} /> {gender} · {ethnicity} · {scene}
                 </div>
                 {isUpscaled && (
-                  <span className="badge badge-blue" style={{ fontSize: "0.7rem", display: "flex", alignItems: "center", gap: 4 }}>
+                  <span className="badge badge-green" style={{ fontSize: "0.7rem", display: "flex", alignItems: "center", gap: 4 }}>
                     <Sparkle size={11} /> 4K Ultra High-Res
                   </span>
                 )}
@@ -506,8 +506,8 @@ export default function ModelPage() {
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
-                    border: isUpscaled ? "1px solid rgba(139,92,246,0.4)" : undefined,
-                    color: isUpscaled ? "#a78bfa" : undefined,
+                    border: isUpscaled ? "1px solid #ffffff" : undefined,
+                    color: isUpscaled ? "#ffffff" : undefined,
                   }}
                 >
                   {isUpscaling ? <Loader2 size={15} className="animate-spin" /> : <Maximize2 size={15} />}
@@ -520,7 +520,9 @@ export default function ModelPage() {
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
-                    color: lockedConfig ? "#4ade80" : undefined,
+                    background: lockedConfig ? "#ffffff" : undefined,
+                    color: lockedConfig ? "#000000" : undefined,
+                    border: lockedConfig ? "1px solid #ffffff" : undefined,
                   }}
                 >
                   {lockedConfig ? <BookmarkCheck size={15} /> : <Lock size={15} />}
@@ -570,10 +572,11 @@ export default function ModelPage() {
             style={{
               padding: "5px 10px",
               borderRadius: 7,
-              border: `1px solid ${lockedConfig ? "rgba(34,197,94,0.4)" : "var(--border-default)"}`,
-              background: lockedConfig ? "rgba(34,197,94,0.1)" : "var(--bg-input)",
-              color: lockedConfig ? "#4ade80" : "var(--text-muted)",
+              border: `1px solid ${lockedConfig ? "#ffffff" : "var(--border-default)"}`,
+              background: lockedConfig ? "#ffffff" : "var(--bg-input)",
+              color: lockedConfig ? "#000000" : "var(--text-muted)",
               fontSize: "0.72rem",
+              fontWeight: lockedConfig ? 700 : 500,
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -585,7 +588,7 @@ export default function ModelPage() {
           </button>
         </div>
 
-        {/* AI Provider Selector */}
+        {/* Provider Selector */}
         <div>
           <ProviderSelector
             value={provider}
@@ -607,10 +610,11 @@ export default function ModelPage() {
                 style={{
                   padding: "5px 10px",
                   borderRadius: 7,
-                  border: `1px solid ${productType === pt.id ? "var(--accent-500)" : "var(--border-default)"}`,
-                  background: productType === pt.id ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                  color: productType === pt.id ? "#a78bfa" : "var(--text-secondary)",
+                  border: `1px solid ${productType === pt.id ? "#ffffff" : "var(--border-default)"}`,
+                  background: productType === pt.id ? "#ffffff" : "var(--bg-input)",
+                  color: productType === pt.id ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.75rem",
+                  fontWeight: productType === pt.id ? 700 : 400,
                   cursor: "pointer",
                 }}
               >
@@ -634,10 +638,11 @@ export default function ModelPage() {
                   flex: 1,
                   padding: "6px 8px",
                   borderRadius: 7,
-                  border: `1px solid ${gender === g ? "var(--accent-500)" : "var(--border-default)"}`,
-                  background: gender === g ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                  color: gender === g ? "#a78bfa" : "var(--text-secondary)",
+                  border: `1px solid ${gender === g ? "#ffffff" : "var(--border-default)"}`,
+                  background: gender === g ? "#ffffff" : "var(--bg-input)",
+                  color: gender === g ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.75rem",
+                  fontWeight: gender === g ? 700 : 400,
                   cursor: "pointer",
                 }}
               >
@@ -661,10 +666,11 @@ export default function ModelPage() {
                   flex: 1,
                   padding: "6px 4px",
                   borderRadius: 7,
-                  border: `1px solid ${ageRange === a ? "var(--accent-500)" : "var(--border-default)"}`,
-                  background: ageRange === a ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                  color: ageRange === a ? "#a78bfa" : "var(--text-secondary)",
+                  border: `1px solid ${ageRange === a ? "#ffffff" : "var(--border-default)"}`,
+                  background: ageRange === a ? "#ffffff" : "var(--bg-input)",
+                  color: ageRange === a ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.72rem",
+                  fontWeight: ageRange === a ? 700 : 400,
                   cursor: "pointer",
                 }}
               >
@@ -687,10 +693,11 @@ export default function ModelPage() {
                 style={{
                   padding: "6px 10px",
                   borderRadius: 7,
-                  border: `1px solid ${ethnicity === e ? "var(--accent-500)" : "var(--border-default)"}`,
-                  background: ethnicity === e ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                  color: ethnicity === e ? "#a78bfa" : "var(--text-secondary)",
+                  border: `1px solid ${ethnicity === e ? "#ffffff" : "var(--border-default)"}`,
+                  background: ethnicity === e ? "#ffffff" : "var(--bg-input)",
+                  color: ethnicity === e ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.75rem",
+                  fontWeight: ethnicity === e ? 700 : 400,
                   cursor: "pointer",
                   textAlign: "left",
                 }}
@@ -744,16 +751,16 @@ export default function ModelPage() {
                 style={{
                   padding: "8px 10px",
                   borderRadius: 7,
-                  border: `1px solid ${scene === s.id ? "var(--accent-500)" : "var(--border-default)"}`,
-                  background: scene === s.id ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                  color: scene === s.id ? "#a78bfa" : "var(--text-secondary)",
+                  border: `1px solid ${scene === s.id ? "#ffffff" : "var(--border-default)"}`,
+                  background: scene === s.id ? "#ffffff" : "var(--bg-input)",
+                  color: scene === s.id ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.75rem",
                   cursor: "pointer",
                   textAlign: "left",
                 }}
               >
-                <div style={{ fontWeight: 600 }}>{s.label}</div>
-                <div style={{ fontSize: "0.62rem", color: "var(--text-muted)" }}>{s.desc}</div>
+                <div style={{ fontWeight: 700 }}>{s.label}</div>
+                <div style={{ fontSize: "0.62rem", color: scene === s.id ? "rgba(0,0,0,0.65)" : "var(--text-muted)" }}>{s.desc}</div>
               </button>
             ))}
           </div>
@@ -803,15 +810,15 @@ export default function ModelPage() {
                   flex: 1,
                   padding: "6px",
                   borderRadius: 7,
-                  border: `1px solid ${aspectRatio === r.id ? "var(--accent-500)" : "var(--border-default)"}`,
-                  background: aspectRatio === r.id ? "rgba(139,92,246,0.12)" : "var(--bg-input)",
-                  color: aspectRatio === r.id ? "#a78bfa" : "var(--text-secondary)",
+                  border: `1px solid ${aspectRatio === r.id ? "#ffffff" : "var(--border-default)"}`,
+                  background: aspectRatio === r.id ? "#ffffff" : "var(--bg-input)",
+                  color: aspectRatio === r.id ? "#000000" : "var(--text-secondary)",
                   fontSize: "0.72rem",
                   cursor: "pointer",
                 }}
               >
                 <div style={{ fontWeight: 700 }}>{r.id}</div>
-                <div style={{ fontSize: "0.6rem", color: "var(--text-muted)" }}>{r.sub}</div>
+                <div style={{ fontSize: "0.6rem", color: aspectRatio === r.id ? "rgba(0,0,0,0.65)" : "var(--text-muted)" }}>{r.sub}</div>
               </button>
             ))}
           </div>
@@ -831,7 +838,6 @@ export default function ModelPage() {
               alignItems: "center",
               justifyContent: "center",
               gap: 8,
-              background: "linear-gradient(135deg, var(--accent-500), var(--brand-500))",
             }}
           >
             {isPending ? (
@@ -841,7 +847,7 @@ export default function ModelPage() {
             )}
           </button>
           <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.72rem", marginTop: 8 }}>
-            {PROVIDERS.find((p) => p.id === provider)?.credits} per render · 100% Synthetic AI
+            {PROVIDERS.find((p) => p.id === provider)?.credits} per render · 100% Virtual Studio
           </p>
         </div>
       </aside>

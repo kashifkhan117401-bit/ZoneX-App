@@ -68,7 +68,7 @@ export default function DashboardPage() {
           Welcome to <span className="gradient-text">ZoneX</span> ✦
         </h1>
         <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
-          Generate professional product photos and AI model shoots in seconds.
+          Create studio-grade product photos and model shoots in seconds.
         </p>
       </div>
 
@@ -79,7 +79,7 @@ export default function DashboardPage() {
             className="card gradient-border"
             style={{
               padding: 24,
-              background: "linear-gradient(135deg, rgba(26,95,248,0.10), rgba(26,95,248,0.04))",
+              background: "#0f0f0f",
               cursor: "pointer",
               transition: "all 0.2s",
             }}
@@ -90,17 +90,17 @@ export default function DashboardPage() {
                   width: 44,
                   height: 44,
                   borderRadius: 10,
-                  background: "linear-gradient(135deg, var(--brand-500), #3b82f6)",
+                  background: "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Camera size={22} color="white" />
+                <Camera size={22} color="#000000" />
               </div>
               <ArrowRight size={18} color="var(--text-muted)" />
             </div>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 6 }}>Product Photography</h2>
+            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>Product Photography</h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
               Upload a product and swap backgrounds with studio, lifestyle, or custom scenes.
             </p>
@@ -115,7 +115,7 @@ export default function DashboardPage() {
             className="card gradient-border"
             style={{
               padding: 24,
-              background: "linear-gradient(135deg, rgba(139,92,246,0.10), rgba(139,92,246,0.04))",
+              background: "#0f0f0f",
               cursor: "pointer",
               transition: "all 0.2s",
             }}
@@ -126,19 +126,19 @@ export default function DashboardPage() {
                   width: 44,
                   height: 44,
                   borderRadius: 10,
-                  background: "linear-gradient(135deg, var(--accent-500), #c084fc)",
+                  background: "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Users size={22} color="white" />
+                <Users size={22} color="#000000" />
               </div>
               <ArrowRight size={18} color="var(--text-muted)" />
             </div>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 6 }}>AI Model Studio</h2>
+            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>Model Studio</h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
-              Generate fully synthetic AI models wearing, holding, or using your products.
+              Create photorealistic virtual models wearing, holding, or showcasing your products.
             </p>
             <div style={{ marginTop: 14 }}>
               <span className="badge badge-purple" style={{ fontSize: "0.65rem" }}><Sparkles size={10} /> 2–3 credits per image</span>
@@ -150,7 +150,7 @@ export default function DashboardPage() {
       {/* Stats row */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 32 }}>
         {[
-          { icon: ImageIcon, label: "Total Generated", value: String(totalGenerated), sub: "real AI renders" },
+          { icon: ImageIcon, label: "Total Generated", value: String(totalGenerated), sub: "studio renders" },
           { icon: TrendingUp, label: "Credits Used", value: String(totalCreditsUsed), sub: "of 20 free credits" },
           { icon: Clock, label: "Last Generation", value: lastGenerationTime, sub: totalGenerated > 0 ? recentGenerations[0].provider : "no generations yet" },
         ].map((stat) => (
@@ -159,7 +159,7 @@ export default function DashboardPage() {
               <stat.icon size={15} color="var(--text-muted)" />
               <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>{stat.label}</span>
             </div>
-            <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "white", marginBottom: 2 }}>{stat.value}</div>
+            <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#ffffff", marginBottom: 2 }}>{stat.value}</div>
             <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{stat.sub}</div>
           </div>
         ))}
@@ -169,7 +169,7 @@ export default function DashboardPage() {
       <div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <h2 style={{ fontSize: "1rem", fontWeight: 700, margin: 0 }}>Recent Generations</h2>
-          <Link href="/dashboard/projects" style={{ fontSize: "0.8rem", color: "#60a5fa", textDecoration: "none" }}>
+          <Link href="/dashboard/projects" style={{ fontSize: "0.8rem", color: "#ffffff", textDecoration: "none", opacity: 0.8 }}>
             View projects →
           </Link>
         </div>
@@ -180,7 +180,7 @@ export default function DashboardPage() {
             style={{
               padding: 40,
               textAlign: "center",
-              border: "1px dashed rgba(255,255,255,0.12)",
+              border: "1px dashed rgba(255,255,255,0.18)",
             }}
           >
             <ImageIcon size={28} color="var(--text-muted)" style={{ margin: "0 auto 10px" }} />
@@ -188,7 +188,7 @@ export default function DashboardPage() {
               No generated images yet
             </div>
             <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0 0 16px" }}>
-              Upload a product photo in Product Photography or AI Model Studio to create your first real AI render.
+              Upload a product photo in Product Photography or Model Studio to create your first studio render.
             </p>
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
               <Link href="/dashboard/product" className="btn-primary" style={{ textDecoration: "none", fontSize: "0.8rem", padding: "8px 16px" }}>
@@ -211,7 +211,7 @@ export default function DashboardPage() {
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                   <div style={{ position: "absolute", top: 8, left: 8 }}>
-                    <span className={`badge ${gen.type === "product" ? "badge-blue" : "badge-purple"}`} style={{ fontSize: "0.6rem" }}>
+                    <span className="badge badge-blue" style={{ fontSize: "0.6rem", background: "rgba(0,0,0,0.75)" }}>
                       {gen.type === "product" ? "Product" : "Model"}
                     </span>
                   </div>

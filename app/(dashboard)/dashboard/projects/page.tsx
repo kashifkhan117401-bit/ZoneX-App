@@ -111,14 +111,14 @@ export default function ProjectsPage() {
                       width: 40,
                       height: 40,
                       borderRadius: 10,
-                      background: "linear-gradient(135deg, rgba(26,95,248,0.15), rgba(139,92,246,0.10))",
-                      border: "1px solid rgba(26,95,248,0.2)",
+                      background: "rgba(255,255,255,0.08)",
+                      border: "1px solid rgba(255,255,255,0.22)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <FolderOpen size={18} color="var(--brand-400)" />
+                    <FolderOpen size={18} color="#ffffff" />
                   </div>
                   <button
                     onClick={() => handleDelete(p.id, p.name)}
@@ -173,14 +173,14 @@ export default function ProjectsPage() {
                 width: 36,
                 height: 36,
                 borderRadius: "50%",
-                background: "rgba(26,95,248,0.1)",
+                background: "rgba(255,255,255,0.10)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 8,
               }}
             >
-              <Plus size={18} color="var(--brand-400)" />
+              <Plus size={18} color="#ffffff" />
             </div>
             <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)" }}>Create Project</div>
             <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>

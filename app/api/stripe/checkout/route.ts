@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
             currency: "usd",
             product_data: {
               name: plan.name,
-              description: `Includes ${plan.credits.toLocaleString()} AI generation credits for ZoneX`,
+              description: `Includes ${plan.credits.toLocaleString()} studio generation credits for ZoneX`,
             },
             unit_amount: plan.amount,
             recurring: planId.startsWith("credits_") ? undefined : { interval: "month" },

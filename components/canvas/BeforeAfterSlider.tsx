@@ -113,8 +113,8 @@ export function BeforeAfterSlider({
         }}
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M5 4L1 8L5 12" stroke="#1a1a35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M11 4L15 8L11 12" stroke="#1a1a35" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M5 4L1 8L5 12" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M11 4L15 8L11 12" stroke="#000000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
 
@@ -124,13 +124,14 @@ export function BeforeAfterSlider({
           position: "absolute",
           top: 10,
           left: 10,
-          background: "rgba(0,0,0,0.6)",
+          background: "rgba(0,0,0,0.75)",
           backdropFilter: "blur(6px)",
+          border: "1px solid rgba(255,255,255,0.2)",
           borderRadius: 6,
           padding: "3px 10px",
           fontSize: "0.72rem",
           fontWeight: 600,
-          color: "white",
+          color: "#ffffff",
           pointerEvents: "none",
         }}
       >
@@ -141,13 +142,12 @@ export function BeforeAfterSlider({
           position: "absolute",
           top: 10,
           right: 10,
-          background: "rgba(26,95,248,0.7)",
-          backdropFilter: "blur(6px)",
+          background: "#ffffff",
           borderRadius: 6,
           padding: "3px 10px",
           fontSize: "0.72rem",
-          fontWeight: 600,
-          color: "white",
+          fontWeight: 700,
+          color: "#000000",
           pointerEvents: "none",
         }}
       >

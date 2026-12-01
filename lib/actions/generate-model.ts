@@ -123,7 +123,7 @@ export async function generateModelAction(
         success: false,
         code: "MISSING_API_KEY",
         error:
-          "No AI image generation API key is configured. Add GEMINI_API_KEY or FAL_KEY in .env.local (or Settings → API Keys) to generate real AI model photoshoots.",
+          "No image generation API key is configured. Add GEMINI_API_KEY or FAL_KEY in .env.local (or Settings → API Keys) to generate model photoshoots.",
       };
     }
 

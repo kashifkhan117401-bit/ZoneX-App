@@ -64,14 +64,14 @@ export function UploadZone({
         {...getRootProps()}
         style={{
           position: "relative",
-          border: `2px dashed ${isDragActive ? "var(--brand-500)" : preview ? "var(--border-default)" : "rgba(255,255,255,0.12)"}`,
+          border: `2px dashed ${isDragActive ? "#ffffff" : preview ? "var(--border-default)" : "rgba(255,255,255,0.18)"}`,
           borderRadius: 12,
           padding: preview ? 0 : 40,
           textAlign: "center",
           cursor: "pointer",
           transition: "all 0.2s",
           background: isDragActive
-            ? "rgba(26,95,248,0.06)"
+            ? "rgba(255,255,255,0.06)"
             : preview
             ? "transparent"
             : "var(--bg-input)",
@@ -120,8 +120,8 @@ export function UploadZone({
                 width: 52,
                 height: 52,
                 borderRadius: 12,
-                background: "rgba(26,95,248,0.12)",
-                border: "1px solid rgba(26,95,248,0.25)",
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.22)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -129,9 +129,9 @@ export function UploadZone({
               }}
             >
               {isDragActive ? (
-                <ImageIcon size={24} color="var(--brand-400)" />
+                <ImageIcon size={24} color="#ffffff" />
               ) : (
-                <Upload size={24} color="var(--brand-400)" />
+                <Upload size={24} color="#ffffff" />
               )}
             </div>
             <p style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: 4, fontSize: "0.9rem" }}>
