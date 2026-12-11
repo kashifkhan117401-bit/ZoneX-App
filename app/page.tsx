@@ -100,7 +100,7 @@ export default async function LandingPage() {
           position: "sticky",
           top: 0,
           zIndex: 50,
-          background: "rgba(9, 9, 11, 0.9)",
+          background: "rgba(255, 255, 255, 0.92)",
           backdropFilter: "blur(10px)",
         }}
       >

@@ -168,14 +168,14 @@ export default function ProjectsPage() {
             style={{
               padding: 20,
               cursor: "pointer",
-              border: "1px dashed rgba(255,255,255,0.15)",
+              border: "1px dashed var(--border-default)",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
               minHeight: 150,
               textAlign: "center",
-              background: "rgba(255,255,255,0.01)",
+              background: "var(--bg-raised)",
             }}
           >
             <div
@@ -206,8 +206,8 @@ export default function ProjectsPage() {
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(0,0,0,0.7)",
-            backdropFilter: "blur(6px)",
+            background: "rgba(17, 24, 39, 0.45)",
+            backdropFilter: "blur(4px)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

@@ -277,7 +277,7 @@ export default function ProductPage() {
                 borderRadius: 8,
                 marginBottom: 18,
                 fontSize: "0.8rem",
-                color: "#fcd34d",
+                color: "var(--warning-text)",
               }}
             >
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -300,7 +300,7 @@ export default function ProductPage() {
                 borderRadius: 8,
                 marginBottom: 18,
                 fontSize: "0.82rem",
-                color: "#fca5a5",
+                color: "var(--error-text)",
                 lineHeight: 1.45,
               }}
             >

@@ -162,7 +162,7 @@ export function AdminConsoleClient({ adminEmail }: { adminEmail: string | null }
   if (error) {
     return (
       <div style={{ padding: "36px", maxWidth: 720, margin: "0 auto" }}>
-        <div className="card" style={{ padding: 24, borderColor: "var(--error-border)", color: "#fca5a5" }}>
+        <div className="card" style={{ padding: 24, borderColor: "var(--error-border)", color: "var(--error-text)" }}>
           {error}
         </div>
       </div>
@@ -203,12 +203,12 @@ export function AdminConsoleClient({ adminEmail }: { adminEmail: string | null }
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
                 <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-primary)" }}>{item.label}</span>
                 {item.ready ? (
-                  <CheckCircle2 size={15} color="#34d399" />
+                  <CheckCircle2 size={15} color="var(--success-text)" />
                 ) : (
-                  <AlertCircle size={15} color="#fbbf24" />
+                  <AlertCircle size={15} color="var(--warning-text)" />
                 )}
               </div>
-              <div style={{ fontSize: "0.74rem", color: item.ready ? "#34d399" : "var(--text-muted)" }}>
+              <div style={{ fontSize: "0.74rem", color: item.ready ? "var(--success-text)" : "var(--text-muted)" }}>
                 {item.note}
               </div>
             </div>

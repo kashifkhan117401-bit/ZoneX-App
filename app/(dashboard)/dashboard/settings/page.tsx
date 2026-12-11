@@ -427,7 +427,7 @@ export default function SettingsPage() {
                 borderRadius: 8,
               }}
             >
-              <Shield size={14} color="#34d399" />
+              <Shield size={14} color="var(--success-text)" />
               <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
                 Protected with <strong style={{ color: "var(--text-primary)" }}>Clerk Authentication</strong>
               </span>

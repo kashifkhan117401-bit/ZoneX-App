@@ -226,7 +226,15 @@ export default function DashboardPage() {
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                   <div style={{ position: "absolute", top: 8, left: 8 }}>
-                    <span className="badge badge-neutral" style={{ fontSize: "0.62rem", background: "rgba(9, 9, 11, 0.8)" }}>
+                    <span
+                      className="badge"
+                      style={{
+                        fontSize: "0.64rem",
+                        background: "rgba(17, 24, 39, 0.78)",
+                        color: "#ffffff",
+                        border: "1px solid rgba(255, 255, 255, 0.16)",
+                      }}
+                    >
                       {gen.type === "product" ? "Product" : "Model"}
                     </span>
                   </div>

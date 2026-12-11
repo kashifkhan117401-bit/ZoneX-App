@@ -220,7 +220,7 @@ export function Sidebar({ isAdmin = false, credits = null, plan = "studio" }: Si
 
       <style>{`
         .sidebar-nav-item:hover {
-          background: rgba(255, 255, 255, 0.04) !important;
+          background: var(--bg-raised) !important;
           color: var(--text-primary) !important;
         }
       `}</style>

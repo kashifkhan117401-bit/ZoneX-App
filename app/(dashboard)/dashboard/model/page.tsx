@@ -304,9 +304,9 @@ export default function ModelPage() {
               marginBottom: 18,
             }}
           >
-            <Shield size={15} color="#34d399" style={{ flexShrink: 0 }} />
+            <Shield size={15} color="var(--success-text)" style={{ flexShrink: 0 }} />
             <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-              <strong style={{ color: "#34d399" }}>Synthetic Studio Models:</strong> All model portraits are fully synthetic composites — never based on real identifiable individuals.
+              <strong style={{ color: "var(--success-text)" }}>Synthetic Studio Models:</strong> All model portraits are fully synthetic composites — never based on real identifiable individuals.
             </span>
           </div>
 
@@ -323,7 +323,7 @@ export default function ModelPage() {
                 borderRadius: 8,
                 marginBottom: 18,
                 fontSize: "0.8rem",
-                color: "#fcd34d",
+                color: "var(--warning-text)",
               }}
             >
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -346,7 +346,7 @@ export default function ModelPage() {
                 borderRadius: 8,
                 marginBottom: 18,
                 fontSize: "0.82rem",
-                color: "#fca5a5",
+                color: "var(--error-text)",
                 lineHeight: 1.45,
               }}
             >
@@ -443,7 +443,7 @@ export default function ModelPage() {
                     alignItems: "center",
                     gap: 6,
                     borderColor: lockedConfig ? "var(--success-border)" : undefined,
-                    color: lockedConfig ? "#34d399" : undefined,
+                    color: lockedConfig ? "var(--success-text)" : undefined,
                   }}
                 >
                   {lockedConfig ? <BookmarkCheck size={15} /> : <Lock size={15} />}
@@ -484,7 +484,7 @@ export default function ModelPage() {
               borderRadius: 7,
               border: `1px solid ${lockedConfig ? "var(--success-border)" : "var(--border-default)"}`,
               background: lockedConfig ? "var(--success-soft)" : "var(--bg-input)",
-              color: lockedConfig ? "#34d399" : "var(--text-secondary)",
+              color: lockedConfig ? "var(--success-text)" : "var(--text-secondary)",
               fontSize: "0.72rem",
               fontWeight: 600,
               cursor: "pointer",

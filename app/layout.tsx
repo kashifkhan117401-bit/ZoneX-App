@@ -30,13 +30,14 @@ export default function RootLayout({
         <body>
           {children}
           <Toaster
-            theme="dark"
+            theme="light"
             position="bottom-right"
             toastOptions={{
               style: {
-                background: "#18181c",
-                border: "1px solid #2e2e36",
-                color: "#f4f4f5",
+                background: "#ffffff",
+                border: "1px solid #e5e7eb",
+                color: "#111827",
+                boxShadow: "0 4px 12px rgba(17, 24, 39, 0.08)",
               },
             }}
           />
