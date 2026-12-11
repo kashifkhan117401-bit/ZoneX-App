@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useUser } from "@clerk/nextjs";
 import { toast } from "sonner";
 import {
   User,
@@ -9,27 +10,23 @@ import {
   Save,
   Shield,
   Zap,
-  Star,
   Check,
   Loader2,
   ExternalLink,
-  KeyRound,
-  CheckCircle2,
-  AlertCircle,
 } from "lucide-react";
 import { saveBrandPresetAction, getBrandPresetsAction } from "@/lib/actions/presets";
-import { getProviderStatusAction, type ProviderStatus } from "@/lib/actions/providers";
-import { getSavedApiKeys, saveApiKeys } from "@/lib/image-client";
+import { getWorkspaceSummaryAction, type WorkspaceSummary } from "@/lib/actions/workspace";
 
 const PLANS = [
-  { id: "free", name: "Free", price: "$0", credits: 20, current: true, features: ["20 free starter credits", "Gemini 2.5 Flash Image", "Standard resolution exports"] },
-  { id: "starter", name: "Starter", price: "$19", credits: 200, current: false, features: ["200 credits/mo", "FLUX Kontext Pro & Gemini 3.1", "No watermark", "High resolution", "Priority queue"] },
-  { id: "pro", name: "Pro", price: "$49", credits: 800, current: false, highlight: true, features: ["800 credits/mo", "4× ESRGAN upscaling", "Brand Model locking", "All studio providers", "Priority queue"] },
-  { id: "business", name: "Business", price: "$149", credits: 3000, current: false, features: ["3,000 credits/mo", "4× ESRGAN upscaling", "Unlimited Brand Presets", "Batch generation", "API access"] },
+  { id: "free", name: "Free", price: "$0", credits: 20, features: ["20 free starter credits", "Product Photography & Model Studio", "Standard resolution exports"] },
+  { id: "starter", name: "Starter", price: "$19", credits: 200, features: ["200 credits/mo", "All studio scenes", "No watermark", "High resolution exports"] },
+  { id: "pro", name: "Pro", price: "$49", credits: 800, highlight: true, features: ["800 credits/mo", "4× high-res upscaling", "Brand Model locking", "Priority processing"] },
+  { id: "business", name: "Business", price: "$149", credits: 3000, features: ["3,000 credits/mo", "4× high-res upscaling", "Unlimited Brand Presets", "Batch generation"] },
 ];
 
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState<"billing" | "api-keys" | "brand" | "profile">("billing");
+  const { user } = useUser();
+  const [activeTab, setActiveTab] = useState<"billing" | "brand" | "profile">("billing");
   const [presetName, setPresetName] = useState("My Brand Defaults");
   const [bgStyle, setBgStyle] = useState("marble-white");
   const [modelGender, setModelGender] = useState("Female");
@@ -37,29 +34,16 @@ export default function SettingsPage() {
   const [customPrompt, setCustomPrompt] = useState("");
   const [isSavingPreset, setIsSavingPreset] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState<string | null>(null);
-
-  // API keys state
-  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
-  const [geminiApiKey, setGeminiApiKey] = useState("");
-  const [falKey, setFalKey] = useState("");
+  const [summary, setSummary] = useState<WorkspaceSummary | null>(null);
 
   const tabs = [
     { id: "billing" as const, label: "Billing & Credits", icon: CreditCard },
-    { id: "api-keys" as const, label: "API Keys", icon: KeyRound },
     { id: "brand" as const, label: "Brand Presets", icon: Palette },
     { id: "profile" as const, label: "Profile", icon: User },
   ];
 
   useEffect(() => {
-    getProviderStatusAction().then((status) => {
-      setProviderStatus(status);
-      if (typeof window !== "undefined" && window.location.hash === "#api-keys") {
-        setActiveTab("api-keys");
-      }
-      const saved = getSavedApiKeys();
-      if (saved.geminiApiKey) setGeminiApiKey(saved.geminiApiKey);
-      if (saved.falKey) setFalKey(saved.falKey);
-    });
+    getWorkspaceSummaryAction().then(setSummary);
 
     getBrandPresetsAction().then((res) => {
       if (res.presets && res.presets.length > 0) {
@@ -71,11 +55,6 @@ export default function SettingsPage() {
       }
     });
   }, []);
-
-  const handleSaveApiKeys = () => {
-    saveApiKeys({ geminiApiKey, falKey });
-    toast.success("Provider keys saved for this browser session!");
-  };
 
   const handleSavePreset = async () => {
     setIsSavingPreset(true);
@@ -122,12 +101,18 @@ export default function SettingsPage() {
     }
   };
 
+  const activePlanId = summary?.plan || "free";
+  const displayCredits =
+    summary?.credits !== null && summary?.credits !== undefined
+      ? summary.credits.toLocaleString()
+      : "—";
+
   return (
-    <div style={{ padding: "32px 40px", maxWidth: 840, margin: "0 auto" }}>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 800, marginBottom: 24 }}>Settings & Billing</h1>
+    <div style={{ padding: "32px 36px", maxWidth: 880, margin: "0 auto" }}>
+      <h1 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: 22 }}>Settings & Billing</h1>
 
       {/* Tabs */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 28, borderBottom: "1px solid var(--border-subtle)", paddingBottom: 0 }}>
+      <div style={{ display: "flex", gap: 4, marginBottom: 26, borderBottom: "1px solid var(--border-subtle)" }}>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -139,11 +124,11 @@ export default function SettingsPage() {
               padding: "9px 16px",
               border: "none",
               background: "transparent",
-              color: activeTab === t.id ? "#ffffff" : "var(--text-secondary)",
-              fontWeight: activeTab === t.id ? 700 : 400,
-              fontSize: "0.87rem",
+              color: activeTab === t.id ? "var(--text-primary)" : "var(--text-secondary)",
+              fontWeight: activeTab === t.id ? 600 : 400,
+              fontSize: "0.86rem",
               cursor: "pointer",
-              borderBottom: activeTab === t.id ? "2px solid #ffffff" : "2px solid transparent",
+              borderBottom: activeTab === t.id ? "2px solid var(--brand-500)" : "2px solid transparent",
               marginBottom: -1,
               transition: "all 0.15s",
             }}
@@ -153,111 +138,6 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* API Keys Tab */}
-      {activeTab === "api-keys" && (
-        <div id="api-keys" className="card" style={{ padding: 24 }}>
-          <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 6 }}>Image Generation Providers</h2>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginBottom: 20 }}>
-            Configure at least one image-to-image provider below (or set <code>GEMINI_API_KEY</code> / <code>FAL_KEY</code> in your server <code>.env.local</code>) so ZoneX transforms your actual uploaded products.
-          </p>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            {/* Google Gemini */}
-            <div style={{ padding: 16, borderRadius: 10, background: "var(--bg-raised)", border: "1px solid var(--border-subtle)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <label style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                  Google Gemini API Key (<code>GEMINI_API_KEY</code>)
-                </label>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    fontSize: "0.72rem",
-                    fontWeight: 600,
-                    color: providerStatus?.geminiConfigured || geminiApiKey ? "#ffffff" : "var(--text-muted)",
-                  }}
-                >
-                  {providerStatus?.geminiConfigured ? (
-                    <><CheckCircle2 size={13} /> Configured on server</>
-                  ) : geminiApiKey ? (
-                    <><CheckCircle2 size={13} /> Configured locally</>
-                  ) : (
-                    <><AlertCircle size={13} /> Not configured</>
-                  )}
-                </span>
-              </div>
-              <input
-                type="password"
-                className="input-base"
-                placeholder="AIza..."
-                value={geminiApiKey}
-                onChange={(e) => setGeminiApiKey(e.target.value)}
-              />
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
-                Powers Gemini 2.5 Flash Image & Gemini 3.1 Flash Image. Get a key at{" "}
-                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style={{ color: "#ffffff", textDecoration: "underline" }}>
-                  aistudio.google.com/apikey
-                </a>.
-              </p>
-            </div>
-
-            {/* fal.ai */}
-            <div style={{ padding: 16, borderRadius: 10, background: "var(--bg-raised)", border: "1px solid var(--border-subtle)" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <label style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                  fal.ai API Key (<code>FAL_KEY</code>)
-                </label>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    fontSize: "0.72rem",
-                    fontWeight: 600,
-                    color: providerStatus?.falConfigured || falKey ? "#ffffff" : "var(--text-muted)",
-                  }}
-                >
-                  {providerStatus?.falConfigured ? (
-                    <><CheckCircle2 size={13} /> Configured on server</>
-                  ) : falKey ? (
-                    <><CheckCircle2 size={13} /> Configured locally</>
-                  ) : (
-                    <><AlertCircle size={13} /> Not configured</>
-                  )}
-                </span>
-              </div>
-              <input
-                type="password"
-                className="input-base"
-                placeholder="key_id:key_secret"
-                value={falKey}
-                onChange={(e) => setFalKey(e.target.value)}
-              />
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "6px 0 0" }}>
-                Powers FLUX Kontext Pro (image-to-image) and 4× ESRGAN upscaling. Get a key at{" "}
-                <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener noreferrer" style={{ color: "#ffffff", textDecoration: "underline" }}>
-                  fal.ai/dashboard/keys
-                </a>.
-              </p>
-            </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <button
-                onClick={handleSaveApiKeys}
-                className="btn-primary"
-                style={{ display: "flex", alignItems: "center", gap: 6 }}
-              >
-                <Save size={14} /> Save Keys Locally
-              </button>
-              <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                For production deployments, set keys as environment variables in <code>.env.local</code> or Vercel.
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Billing Tab */}
       {activeTab === "billing" && (
         <div>
@@ -265,124 +145,126 @@ export default function SettingsPage() {
           <div
             className="card"
             style={{
-              padding: 24,
-              marginBottom: 28,
-              background: "#121212",
-              border: "1px solid var(--border-default)",
+              padding: 22,
+              marginBottom: 26,
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
               gap: 20,
+              flexWrap: "wrap",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
               <div
                 style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: 12,
-                  background: "#ffffff",
+                  width: 48,
+                  height: 48,
+                  borderRadius: 10,
+                  background: "var(--brand-soft)",
+                  border: "1px solid var(--brand-border)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
                 }}
               >
-                <Zap size={26} color="#000000" />
+                <Zap size={22} color="var(--brand-400)" />
               </div>
               <div>
-                <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginBottom: 2 }}>Current balance</div>
-                <div style={{ fontSize: "2rem", fontWeight: 800, color: "#ffffff" }}>
-                  20 <span style={{ fontSize: "1rem", fontWeight: 400, color: "var(--text-secondary)" }}>credits</span>
+                <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 2 }}>
+                  Current balance
                 </div>
-                <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Free plan · resets monthly</div>
+                <div style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
+                  {displayCredits}{" "}
+                  <span style={{ fontSize: "0.95rem", fontWeight: 400, color: "var(--text-secondary)" }}>
+                    {displayCredits === "—" ? "" : "credits"}
+                  </span>
+                </div>
+                <div style={{ fontSize: "0.74rem", color: "var(--text-muted)", textTransform: "capitalize" }}>
+                  {activePlanId} plan
+                </div>
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                onClick={() => handleUpgrade("credits_100")}
-                className="btn-secondary"
-                style={{ fontSize: "0.8rem", padding: "8px 14px" }}
-              >
-                +100 Credits ($10)
-              </button>
-            </div>
+            <button
+              onClick={() => handleUpgrade("credits_100")}
+              className="btn-secondary"
+              style={{ fontSize: "0.8rem", padding: "8px 14px" }}
+            >
+              +100 Credits ($10)
+            </button>
           </div>
 
           {/* Plans */}
-          <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 16 }}>Upgrade Subscription</h2>
-          <div id="billing" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                style={{
-                  background: plan.highlight ? "#181818" : "var(--bg-raised)",
-                  border: `1px solid ${plan.highlight ? "#ffffff" : plan.current ? "rgba(255,255,255,0.4)" : "var(--border-subtle)"}`,
-                  borderRadius: 12,
-                  padding: 20,
-                  position: "relative",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                }}
-              >
-                <div>
-                  {plan.highlight && (
-                    <div
-                      className="badge badge-green"
-                      style={{ position: "absolute", top: -10, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap", fontSize: "0.62rem" }}
-                    >
-                      <Star size={9} /> Most Popular
-                    </div>
-                  )}
-                  {plan.current && (
-                    <div
-                      className="badge badge-blue"
-                      style={{ position: "absolute", top: -10, right: 12, fontSize: "0.62rem", background: "#000000" }}
-                    >
-                      <Check size={9} /> Current
-                    </div>
-                  )}
-                  <div style={{ fontSize: "0.85rem", fontWeight: 700, marginBottom: 4 }}>{plan.name}</div>
-                  <div style={{ fontSize: "1.7rem", fontWeight: 800, marginBottom: 2 }}>
-                    {plan.price}
-                    <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 400 }}>/mo</span>
-                  </div>
-                  <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 14 }}>{plan.credits.toLocaleString()} credits</div>
-                  <ul style={{ margin: "0 0 16px", padding: "0 0 0 14px", fontSize: "0.72rem", color: "var(--text-secondary)", lineHeight: 1.8 }}>
-                    {plan.features.map((f) => <li key={f}>{f}</li>)}
-                  </ul>
-                </div>
-
-                <button
-                  onClick={() => handleUpgrade(plan.id)}
-                  className={plan.highlight ? "btn-primary" : "btn-secondary"}
-                  disabled={plan.current || isCheckingOut === plan.id}
+          <h2 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: 14 }}>Subscription Plans</h2>
+          <div id="billing" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 14 }}>
+            {PLANS.map((plan) => {
+              const isCurrent = plan.id === activePlanId;
+              return (
+                <div
+                  key={plan.name}
+                  className="card"
                   style={{
-                    width: "100%",
-                    padding: "9px",
-                    fontSize: "0.8rem",
+                    borderColor: plan.highlight ? "var(--brand-500)" : isCurrent ? "var(--success-border)" : "var(--border-subtle)",
+                    padding: 20,
                     display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                    opacity: plan.current ? 0.6 : 1,
+                    flexDirection: "column",
+                    justifyContent: "space-between",
                   }}
                 >
-                  {isCheckingOut === plan.id ? (
-                    <><Loader2 size={13} className="animate-spin" /> Redirecting...</>
-                  ) : plan.current ? (
-                    "Active Plan"
-                  ) : (
-                    <>{plan.name === "Business" ? "Get Business" : "Upgrade"} <ExternalLink size={12} /></>
-                  )}
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                      <span style={{ fontSize: "0.86rem", fontWeight: 700 }}>{plan.name}</span>
+                      {isCurrent ? (
+                        <span className="badge badge-green" style={{ fontSize: "0.62rem" }}>
+                          <Check size={9} /> Current
+                        </span>
+                      ) : plan.highlight ? (
+                        <span className="badge badge-blue" style={{ fontSize: "0.62rem" }}>
+                          Popular
+                        </span>
+                      ) : null}
+                    </div>
+                    <div style={{ fontSize: "1.65rem", fontWeight: 800, marginBottom: 2 }}>
+                      {plan.price}
+                      <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)", fontWeight: 400 }}>/mo</span>
+                    </div>
+                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 14 }}>
+                      {plan.credits.toLocaleString()} credits
+                    </div>
+                    <ul style={{ margin: "0 0 16px", padding: "0 0 0 14px", fontSize: "0.74rem", color: "var(--text-secondary)", lineHeight: 1.75 }}>
+                      {plan.features.map((f) => <li key={f}>{f}</li>)}
+                    </ul>
+                  </div>
+
+                  <button
+                    onClick={() => handleUpgrade(plan.id)}
+                    className={plan.highlight ? "btn-primary" : "btn-secondary"}
+                    disabled={isCurrent || plan.id === "free" || isCheckingOut === plan.id}
+                    style={{
+                      width: "100%",
+                      padding: "8px",
+                      fontSize: "0.8rem",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
+                    }}
+                  >
+                    {isCheckingOut === plan.id ? (
+                      <><Loader2 size={13} className="animate-spin" /> Redirecting...</>
+                    ) : isCurrent ? (
+                      "Active Plan"
+                    ) : (
+                      <>{plan.name === "Business" ? "Get Business" : "Upgrade"} <ExternalLink size={12} /></>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
           </div>
-          <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 16, textAlign: "center" }}>
-            Payments are securely encrypted and handled via Stripe · Cancel or switch plans anytime
+          <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", marginTop: 16, textAlign: "center" }}>
+            Payments are encrypted and handled via Stripe · Cancel or switch plans anytime
           </p>
         </div>
       )}
@@ -392,9 +274,9 @@ export default function SettingsPage() {
         <div className="card" style={{ padding: 24 }}>
           <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 6 }}>Brand Design Presets</h2>
           <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginBottom: 20 }}>
-            Save default scenes, models, and dimensions so every team generation adheres to your brand aesthetic.
+            Save default scenes, models, and dimensions so every team render adheres to your brand aesthetic.
           </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <div>
               <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>Preset Title</label>
               <input
@@ -406,70 +288,79 @@ export default function SettingsPage() {
             <div>
               <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>Default Product Background</label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {["marble-white", "minimalist-studio", "gradient-dark", "outdoor-nature", "wood-oak", "concrete"].map((bg) => (
-                  <button
-                    key={bg}
-                    onClick={() => setBgStyle(bg)}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: 7,
-                      border: `1px solid ${bgStyle === bg ? "#ffffff" : "var(--border-default)"}`,
-                      background: bgStyle === bg ? "#ffffff" : "var(--bg-input)",
-                      color: bgStyle === bg ? "#000000" : "var(--text-secondary)",
-                      fontSize: "0.75rem",
-                      fontWeight: bgStyle === bg ? 700 : 400,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {bg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
-                  </button>
-                ))}
+                {["marble-white", "minimalist-studio", "gradient-dark", "outdoor-nature", "wood-oak", "concrete"].map((bg) => {
+                  const selected = bgStyle === bg;
+                  return (
+                    <button
+                      key={bg}
+                      onClick={() => setBgStyle(bg)}
+                      style={{
+                        padding: "6px 12px",
+                        borderRadius: 7,
+                        border: `1px solid ${selected ? "var(--brand-500)" : "var(--border-default)"}`,
+                        background: selected ? "var(--brand-soft)" : "var(--bg-input)",
+                        color: selected ? "var(--text-primary)" : "var(--text-secondary)",
+                        fontSize: "0.76rem",
+                        fontWeight: selected ? 600 : 400,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {bg.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <div>
               <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>Default Model Gender</label>
               <div style={{ display: "flex", gap: 6 }}>
-                {["Female", "Male", "Non-binary"].map((g) => (
-                  <button
-                    key={g}
-                    onClick={() => setModelGender(g)}
-                    style={{
-                      padding: "6px 14px",
-                      borderRadius: 7,
-                      border: `1px solid ${modelGender === g ? "#ffffff" : "var(--border-default)"}`,
-                      background: modelGender === g ? "#ffffff" : "var(--bg-input)",
-                      color: modelGender === g ? "#000000" : "var(--text-secondary)",
-                      fontSize: "0.75rem",
-                      fontWeight: modelGender === g ? 700 : 400,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {g}
-                  </button>
-                ))}
+                {["Female", "Male", "Non-binary"].map((g) => {
+                  const selected = modelGender === g;
+                  return (
+                    <button
+                      key={g}
+                      onClick={() => setModelGender(g)}
+                      style={{
+                        padding: "6px 14px",
+                        borderRadius: 7,
+                        border: `1px solid ${selected ? "var(--brand-500)" : "var(--border-default)"}`,
+                        background: selected ? "var(--brand-soft)" : "var(--bg-input)",
+                        color: selected ? "var(--text-primary)" : "var(--text-secondary)",
+                        fontSize: "0.76rem",
+                        fontWeight: selected ? 600 : 400,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {g}
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <div>
               <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>Default Aspect Ratio</label>
               <div style={{ display: "flex", gap: 6 }}>
-                {["1:1", "4:5", "9:16", "16:9"].map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => setDefaultRatio(r)}
-                    style={{
-                      padding: "6px 14px",
-                      borderRadius: 7,
-                      border: `1px solid ${defaultRatio === r ? "#ffffff" : "var(--border-default)"}`,
-                      background: defaultRatio === r ? "#ffffff" : "var(--bg-input)",
-                      color: defaultRatio === r ? "#000000" : "var(--text-secondary)",
-                      fontSize: "0.75rem",
-                      fontWeight: defaultRatio === r ? 700 : 400,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {r}
-                  </button>
-                ))}
+                {["1:1", "4:5", "9:16", "16:9"].map((r) => {
+                  const selected = defaultRatio === r;
+                  return (
+                    <button
+                      key={r}
+                      onClick={() => setDefaultRatio(r)}
+                      style={{
+                        padding: "6px 14px",
+                        borderRadius: 7,
+                        border: `1px solid ${selected ? "var(--brand-500)" : "var(--border-default)"}`,
+                        background: selected ? "var(--brand-soft)" : "var(--bg-input)",
+                        color: selected ? "var(--text-primary)" : "var(--text-secondary)",
+                        fontSize: "0.76rem",
+                        fontWeight: selected ? 600 : 400,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {r}
+                    </button>
+                  );
+                })}
               </div>
             </div>
             <div>
@@ -477,7 +368,7 @@ export default function SettingsPage() {
               <textarea
                 className="input-base"
                 rows={2}
-                placeholder="e.g. ultra luxury minimalism, soft diffused natural daylight, commercial catalog finish"
+                placeholder="e.g. soft diffused natural daylight, clean editorial catalog finish"
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
               />
@@ -498,34 +389,48 @@ export default function SettingsPage() {
       {/* Profile Tab */}
       {activeTab === "profile" && (
         <div className="card" style={{ padding: 24 }}>
-          <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 20 }}>Account Details</h2>
+          <h2 style={{ fontSize: "1rem", fontWeight: 700, marginBottom: 18 }}>Account Details</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>Display Name</label>
-              <input className="input-base" defaultValue="Store Owner" />
+              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>
+                Display Name
+              </label>
+              <input
+                className="input-base"
+                value={user?.fullName || user?.firstName || user?.username || ""}
+                disabled
+                style={{ opacity: 0.75 }}
+              />
             </div>
             <div>
-              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>Email</label>
-              <input className="input-base" defaultValue="seller@zonex.ai" disabled style={{ opacity: 0.6 }} />
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 4 }}>Managed securely by your Clerk authentication session</p>
+              <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 6 }}>
+                Email Address
+              </label>
+              <input
+                className="input-base"
+                value={user?.primaryEmailAddress?.emailAddress || ""}
+                disabled
+                style={{ opacity: 0.75 }}
+              />
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 6 }}>
+                Account identity is managed by your authenticated Clerk session.
+              </p>
             </div>
-            <div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  padding: "10px 14px",
-                  background: "rgba(255,255,255,0.04)",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: 8,
-                }}
-              >
-                <Shield size={14} color="#ffffff" />
-                <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  Account protected with <strong style={{ color: "#ffffff" }}>Clerk Auth</strong>
-                </span>
-              </div>
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                alignItems: "center",
+                padding: "10px 14px",
+                background: "var(--success-soft)",
+                border: "1px solid var(--success-border)",
+                borderRadius: 8,
+              }}
+            >
+              <Shield size={14} color="#34d399" />
+              <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
+                Protected with <strong style={{ color: "var(--text-primary)" }}>Clerk Authentication</strong>
+              </span>
             </div>
           </div>
         </div>

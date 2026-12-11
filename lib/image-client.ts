@@ -11,17 +11,10 @@ export interface StoredGeneration {
   type: "product" | "model";
   label: string;
   imageUrl: string;
-  provider: string;
   creditsUsed: number;
   createdAt: string;
 }
 
-export interface LocalApiKeys {
-  geminiApiKey?: string;
-  falKey?: string;
-}
-
-const API_KEYS_STORAGE_KEY = "zonex_local_api_keys";
 const GENERATIONS_STORAGE_KEY = "zonex_recent_generations";
 
 /**
@@ -34,7 +27,6 @@ export async function prepareProductImage(
 ): Promise<PreparedImage> {
   const originalDataUrl = await readFileAsDataUrl(file);
 
-  // If the file is already small (< 1.5 MB), keep it as-is unless huge dimensions
   try {
     const img = await loadHtmlImage(originalDataUrl);
     const needsResize = img.width > maxDimension || img.height > maxDimension;
@@ -58,13 +50,11 @@ export async function prepareProductImage(
 
     ctx.drawImage(img, 0, 0, width, height);
 
-    // Keep PNG when input is PNG and resulting size is reasonable (preserves transparency)
     const isPng = file.type === "image/png";
     let outputDataUrl = isPng
       ? canvas.toDataURL("image/png")
       : canvas.toDataURL("image/jpeg", 0.9);
 
-    // If PNG base64 is still > 3MB, encode as high-quality JPEG so Vercel/Next never rejects it
     if (outputDataUrl.length > 3 * 1024 * 1024) {
       outputDataUrl = canvas.toDataURL("image/jpeg", 0.88);
     }
@@ -157,28 +147,6 @@ export async function downloadGeneratedImage(
   a.remove();
 }
 
-export function getSavedApiKeys(): LocalApiKeys {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = localStorage.getItem(API_KEYS_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as LocalApiKeys) : {};
-  } catch {
-    return {};
-  }
-}
-
-export function saveApiKeys(keys: LocalApiKeys): void {
-  if (typeof window === "undefined") return;
-  try {
-    const cleaned: LocalApiKeys = {};
-    if (keys.geminiApiKey?.trim()) cleaned.geminiApiKey = keys.geminiApiKey.trim();
-    if (keys.falKey?.trim()) cleaned.falKey = keys.falKey.trim();
-    localStorage.setItem(API_KEYS_STORAGE_KEY, JSON.stringify(cleaned));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
 export function getLocalGenerations(): StoredGeneration[] {
   if (typeof window === "undefined") return [];
   try {
@@ -191,7 +159,7 @@ export function getLocalGenerations(): StoredGeneration[] {
 
 /**
  * Stores a compact thumbnail copy of a real generation in localStorage so the
- * Dashboard reflects actual generated photos instead of placeholder demo images.
+ * Dashboard reflects recent studio renders even when no database is attached.
  */
 export async function recordLocalGeneration(
   gen: StoredGeneration

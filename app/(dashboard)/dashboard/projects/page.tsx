@@ -23,7 +23,7 @@ export default function ProjectsPage() {
   const [newProjectType, setNewProjectType] = useState("clothing");
   const [creating, setCreating] = useState(false);
 
-  const fetchProjects = async () => {
+  const refreshProjects = async () => {
     setLoading(true);
     const res = await getProjectsAction();
     if (res.data) {
@@ -33,7 +33,17 @@ export default function ProjectsPage() {
   };
 
   useEffect(() => {
-    fetchProjects();
+    let active = true;
+    getProjectsAction().then((res) => {
+      if (!active) return;
+      if (res.data) {
+        setProjectsList(res.data);
+      }
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -49,7 +59,7 @@ export default function ProjectsPage() {
       toast.success("Project created!");
       setShowModal(false);
       setNewProjectName("");
-      fetchProjects();
+      refreshProjects();
     } else {
       toast.error(res.error ?? "Failed to create project.");
     }
@@ -111,14 +121,14 @@ export default function ProjectsPage() {
                       width: 40,
                       height: 40,
                       borderRadius: 10,
-                      background: "rgba(255,255,255,0.08)",
-                      border: "1px solid rgba(255,255,255,0.22)",
+                      background: "var(--brand-soft)",
+                      border: "1px solid var(--brand-border)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <FolderOpen size={18} color="#ffffff" />
+                    <FolderOpen size={18} color="var(--brand-400)" />
                   </div>
                   <button
                     onClick={() => handleDelete(p.id, p.name)}
@@ -173,14 +183,14 @@ export default function ProjectsPage() {
                 width: 36,
                 height: 36,
                 borderRadius: "50%",
-                background: "rgba(255,255,255,0.10)",
+                background: "var(--brand-soft)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 8,
               }}
             >
-              <Plus size={18} color="#ffffff" />
+              <Plus size={18} color="var(--brand-400)" />
             </div>
             <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text-primary)" }}>Create Project</div>
             <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>

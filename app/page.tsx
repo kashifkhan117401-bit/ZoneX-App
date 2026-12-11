@@ -2,235 +2,281 @@ import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import {
-  Sparkles,
-  Zap,
-  Star,
+  Aperture,
   ArrowRight,
   Camera,
-  Users,
+  Check,
   Layers,
+  Upload,
+  Users,
+  SlidersHorizontal,
+  Download,
 } from "lucide-react";
 
 export default async function LandingPage() {
   const { userId } = await auth();
   if (userId) redirect("/dashboard");
 
-  const features = [
+  const capabilities = [
     {
       icon: Camera,
-      title: "Product Photography",
-      desc: "Replace bland backgrounds with studio, lifestyle, or custom scenes. Photorealistic lighting, shadows, and reflections in seconds.",
-      badge: "1–2 credits / image",
-      color: "badge-blue",
+      title: "Product Studio",
+      desc: "Place raw product shots onto clean marble, wood, studio cyclorama, or custom backgrounds with realistic shadows and lighting.",
     },
     {
       icon: Users,
-      title: "Human Model Studio",
-      desc: "Create photorealistic virtual models wearing, holding, or using your products. Customize gender, age, ethnicity, pose, and scene.",
-      badge: "2–3 credits / image",
-      color: "badge-purple",
+      title: "Model Lookbooks",
+      desc: "Showcase apparel, accessories, cosmetics, and gadgets with customizable virtual studio models across curated environments.",
     },
     {
       icon: Layers,
-      title: "Brand Consistency Mode",
-      desc: "Lock in your virtual model's identity and reuse it across entire collections. One brand, one face, infinite shots.",
-      badge: "Included",
-      color: "badge-green",
+      title: "Brand Presets",
+      desc: "Save your brand's preferred backgrounds, framing ratios, and model profiles so product catalogs stay visually consistent.",
+    },
+  ];
+
+  const workflow = [
+    {
+      step: "01",
+      icon: Upload,
+      title: "Upload product photo",
+      desc: "Drop a standard JPG, PNG, or WebP shot of your item.",
+    },
+    {
+      step: "02",
+      icon: SlidersHorizontal,
+      title: "Choose scene & framing",
+      desc: "Pick background surfaces, camera angles, or model traits.",
+    },
+    {
+      step: "03",
+      icon: Download,
+      title: "Compare & export",
+      desc: "Inspect before/after fidelity, upscale if needed, and download.",
     },
   ];
 
   const plans = [
-    { name: "Free", price: "$0", credits: "20 credits/mo", cta: "Get started", highlight: false },
-    { name: "Starter", price: "$19", credits: "200 credits/mo", cta: "Start free trial", highlight: false },
-    { name: "Pro", price: "$49", credits: "800 credits/mo", cta: "Go Pro", highlight: true },
-    { name: "Business", price: "$149", credits: "3,000 credits/mo", cta: "Contact sales", highlight: false },
+    {
+      name: "Free",
+      price: "$0",
+      credits: "20 starter credits",
+      cta: "Get started",
+      highlight: false,
+      items: ["Product Photography studio", "Model Lookbook studio", "JPG & PNG exports"],
+    },
+    {
+      name: "Starter",
+      price: "$19",
+      credits: "200 credits / mo",
+      cta: "Choose Starter",
+      highlight: false,
+      items: ["200 monthly credits", "All studio environments", "Project folders"],
+    },
+    {
+      name: "Pro",
+      price: "$49",
+      credits: "800 credits / mo",
+      cta: "Choose Pro",
+      highlight: true,
+      items: ["800 monthly credits", "4× high-res upscaling", "Brand consistency presets"],
+    },
+    {
+      name: "Business",
+      price: "$149",
+      credits: "3,000 credits / mo",
+      cta: "Choose Business",
+      highlight: false,
+      items: ["3,000 monthly credits", "Unlimited brand presets", "Priority processing"],
+    },
   ];
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "#ffffff" }}>
-      {/* Nav */}
-      <nav
+    <div style={{ minHeight: "100vh", background: "var(--bg-base)", color: "var(--text-primary)" }}>
+      {/* Top Navigation */}
+      <header
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "16px 40px",
           borderBottom: "1px solid var(--border-subtle)",
           position: "sticky",
           top: 0,
           zIndex: 50,
-          background: "rgba(0,0,0,0.85)",
-          backdropFilter: "blur(12px)",
+          background: "rgba(9, 9, 11, 0.9)",
+          backdropFilter: "blur(10px)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Zap size={18} color="#000000" />
+        <div
+          style={{
+            maxWidth: 1140,
+            margin: "0 auto",
+            padding: "14px 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 7,
+                background: "var(--brand-500)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Aperture size={17} color="#ffffff" />
+            </div>
+            <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 700, fontSize: "1.05rem", letterSpacing: "-0.02em" }}>
+              ZoneX
+            </span>
           </div>
-          <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: "1.1rem", color: "#ffffff" }}>
-            Zone<span style={{ color: "rgba(255,255,255,0.65)" }}>X</span>
-          </span>
+
+          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+            <SignInButton mode="modal">
+              <button className="btn-secondary" style={{ padding: "7px 14px", fontSize: "0.82rem" }}>
+                Sign in
+              </button>
+            </SignInButton>
+            <SignUpButton mode="modal">
+              <button className="btn-primary" style={{ padding: "7px 14px", fontSize: "0.82rem" }}>
+                Get started
+              </button>
+            </SignUpButton>
+          </div>
         </div>
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <SignInButton mode="modal">
-            <button className="btn-secondary" style={{ padding: "8px 18px" }}>Sign In</button>
-          </SignInButton>
-          <SignUpButton mode="modal">
-            <button className="btn-primary" style={{ padding: "8px 18px" }}>Start Free →</button>
-          </SignUpButton>
-        </div>
-      </nav>
+      </header>
 
       {/* Hero */}
-      <section
-        style={{
-          textAlign: "center",
-          padding: "100px 40px 80px",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        {/* Subtle monochrome ambient glow */}
-        <div
-          style={{
-            position: "absolute",
-            top: "10%",
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: 700,
-            height: 400,
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)",
-            pointerEvents: "none",
-          }}
-        />
+      <section style={{ maxWidth: 1140, margin: "0 auto", padding: "84px 24px 64px" }}>
+        <div style={{ maxWidth: 700, margin: "0 auto", textAlign: "center" }}>
+          <span className="badge badge-blue" style={{ marginBottom: 18 }}>
+            E-Commerce Visual Studio
+          </span>
+          <h1
+            style={{
+              fontSize: "clamp(2.25rem, 4.5vw, 3.5rem)",
+              fontWeight: 800,
+              margin: "0 0 18px",
+              color: "var(--text-primary)",
+            }}
+          >
+            Commercial product photography without booking a studio
+          </h1>
+          <p
+            style={{
+              fontSize: "1.05rem",
+              color: "var(--text-secondary)",
+              lineHeight: 1.65,
+              margin: "0 auto 30px",
+              maxWidth: 580,
+            }}
+          >
+            Upload a clean product shot, choose your surface lighting or model lookbook setup, and export catalog-ready imagery for storefronts and campaigns.
+          </p>
 
-        <div className="badge badge-blue" style={{ marginBottom: 24, display: "inline-flex" }}>
-          <Sparkles size={12} />
-          Studio-grade rendering · No physical shoot required
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+            <SignUpButton mode="modal">
+              <button className="btn-primary" style={{ padding: "11px 22px", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                Open Studio <ArrowRight size={15} />
+              </button>
+            </SignUpButton>
+            <SignInButton mode="modal">
+              <button className="btn-secondary" style={{ padding: "11px 20px" }}>
+                Sign in to workspace
+              </button>
+            </SignInButton>
+          </div>
         </div>
 
-        <h1
-          style={{
-            fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
-            fontWeight: 800,
-            lineHeight: 1.1,
-            marginBottom: 24,
-            maxWidth: 900,
-            margin: "0 auto 24px",
-          }}
-        >
-          Professional product photos
-          <br />
-          <span className="gradient-text">without a photoshoot</span>
-        </h1>
-
-        <p
-          style={{
-            fontSize: "1.15rem",
-            color: "var(--text-secondary)",
-            maxWidth: 600,
-            margin: "0 auto 40px",
-            lineHeight: 1.7,
-          }}
-        >
-          Upload your product. Pick a scene. Get studio-quality images in seconds.
-          Create virtual models wearing your clothing, holding your gadgets, and showcasing your cosmetics.
-        </p>
-
-        <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-          <SignUpButton mode="modal">
-            <button
-              className="btn-primary animate-pulse-glow"
-              style={{ padding: "14px 32px", fontSize: "1rem" }}
-            >
-              Start for free — 20 credits included
-            </button>
-          </SignUpButton>
-          <SignInButton mode="modal">
-            <button className="btn-secondary" style={{ padding: "14px 24px", fontSize: "1rem" }}>
-              Sign in <ArrowRight size={16} style={{ display: "inline", marginLeft: 4 }} />
-            </button>
-          </SignInButton>
-        </div>
-
-        {/* Stats row */}
-        <div
-          style={{
-            display: "flex",
-            gap: 48,
-            justifyContent: "center",
-            marginTop: 64,
-            flexWrap: "wrap",
-          }}
-        >
-          {[["10,000+", "Images created"], ["~3s", "Avg render time"], ["6", "Output formats"], ["$0.04", "Per image"]].map(
-            ([stat, label]) => (
-              <div key={label} style={{ textAlign: "center" }}>
-                <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#ffffff" }}>{stat}</div>
-                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: 2 }}>{label}</div>
-              </div>
-            )
-          )}
-        </div>
-      </section>
-
-      {/* Features */}
-      <section style={{ padding: "80px 40px", maxWidth: 1100, margin: "0 auto" }}>
-        <h2
-          style={{
-            textAlign: "center",
-            fontSize: "2rem",
-            fontWeight: 800,
-            marginBottom: 48,
-          }}
-        >
-          Everything you need to sell{" "}
-          <span className="gradient-text">visually</span>
-        </h2>
+        {/* Clean 3-Step Workflow Bar */}
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: 24,
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+            marginTop: 56,
           }}
         >
-          {features.map((f) => (
+          {workflow.map((item) => (
             <div
-              key={f.title}
-              className="card gradient-border animate-fade-in"
-              style={{ padding: 28 }}
+              key={item.step}
+              className="card"
+              style={{
+                padding: 20,
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 14,
+              }}
             >
               <div
                 style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: "#ffffff",
+                  width: 34,
+                  height: 34,
+                  borderRadius: 8,
+                  background: "var(--bg-overlay)",
+                  border: "1px solid var(--border-default)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  marginBottom: 16,
+                  flexShrink: 0,
                 }}
               >
-                <f.icon size={22} color="#000000" />
+                <item.icon size={16} color="var(--brand-400)" />
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>{f.title}</h3>
-                <span className={`badge ${f.color}`} style={{ fontSize: "0.65rem" }}>{f.badge}</span>
+              <div>
+                <div style={{ fontSize: "0.7rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: 3 }}>
+                  STEP {item.step}
+                </div>
+                <div style={{ fontSize: "0.92rem", fontWeight: 600, marginBottom: 4 }}>
+                  {item.title}
+                </div>
+                <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
+                  {item.desc}
+                </div>
               </div>
-              <p style={{ color: "var(--text-secondary)", lineHeight: 1.65, margin: 0, fontSize: "0.9rem" }}>
-                {f.desc}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Capabilities */}
+      <section style={{ maxWidth: 1140, margin: "0 auto", padding: "48px 24px 64px", borderTop: "1px solid var(--border-subtle)" }}>
+        <div style={{ marginBottom: 28 }}>
+          <h2 style={{ fontSize: "1.55rem", margin: "0 0 8px" }}>Built for product teams & online stores</h2>
+          <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem", margin: 0 }}>
+            Consistent framing, lighting, and brand presets across every SKU.
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {capabilities.map((cap) => (
+            <div key={cap.title} className="card" style={{ padding: 24 }}>
+              <div
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 8,
+                  background: "var(--brand-soft)",
+                  border: "1px solid var(--brand-border)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 14,
+                }}
+              >
+                <cap.icon size={18} color="var(--brand-400)" />
+              </div>
+              <h3 style={{ fontSize: "1rem", margin: "0 0 8px" }}>{cap.title}</h3>
+              <p style={{ color: "var(--text-secondary)", lineHeight: 1.6, margin: 0, fontSize: "0.86rem" }}>
+                {cap.desc}
               </p>
             </div>
           ))}
@@ -238,53 +284,59 @@ export default async function LandingPage() {
       </section>
 
       {/* Pricing */}
-      <section style={{ padding: "80px 40px", maxWidth: 1000, margin: "0 auto" }}>
-        <h2 style={{ textAlign: "center", fontSize: "2rem", fontWeight: 800, marginBottom: 12 }}>
-          Simple, <span className="gradient-text">credit-based</span> pricing
-        </h2>
-        <p style={{ textAlign: "center", color: "var(--text-secondary)", marginBottom: 48 }}>
-          Pay only for what you render. No surprise costs.
-        </p>
+      <section style={{ maxWidth: 1140, margin: "0 auto", padding: "48px 24px 80px", borderTop: "1px solid var(--border-subtle)" }}>
+        <div style={{ marginBottom: 32 }}>
+          <h2 style={{ fontSize: "1.55rem", margin: "0 0 8px" }}>Simple credit pricing</h2>
+          <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem", margin: 0 }}>
+            Start free and scale as your catalog grows.
+          </p>
+        </div>
+
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
             gap: 16,
           }}
         >
           {plans.map((p) => (
             <div
               key={p.name}
-              className={p.highlight ? "gradient-border" : ""}
+              className="card"
               style={{
-                background: p.highlight ? "#161616" : "var(--bg-raised)",
-                border: p.highlight ? "1px solid rgba(255,255,255,0.4)" : "1px solid var(--border-subtle)",
-                borderRadius: 14,
-                padding: 24,
-                textAlign: "center",
-                position: "relative",
+                padding: 22,
+                borderColor: p.highlight ? "var(--brand-500)" : "var(--border-subtle)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
               }}
             >
-              {p.highlight && (
-                <div
-                  className="badge badge-green"
-                  style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", whiteSpace: "nowrap" }}
-                >
-                  <Star size={10} /> Most Popular
+              <div>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                  <span style={{ fontSize: "0.9rem", fontWeight: 600 }}>{p.name}</span>
+                  {p.highlight && <span className="badge badge-blue">Popular</span>}
                 </div>
-              )}
-              <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: 8, fontWeight: 600 }}>
-                {p.name}
+                <div style={{ fontSize: "1.9rem", fontWeight: 800, marginBottom: 2 }}>
+                  {p.price}
+                  <span style={{ fontSize: "0.82rem", color: "var(--text-muted)", fontWeight: 400 }}>/mo</span>
+                </div>
+                <div style={{ fontSize: "0.78rem", color: "var(--text-secondary)", marginBottom: 16 }}>
+                  {p.credits}
+                </div>
+                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 20px", display: "flex", flexDirection: "column", gap: 8 }}>
+                  {p.items.map((item) => (
+                    <li key={item} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+                      <Check size={14} color="var(--brand-400)" style={{ flexShrink: 0 }} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div style={{ fontSize: "2rem", fontWeight: 800, marginBottom: 4 }}>
-                {p.price}
-                <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)", fontWeight: 400 }}>/mo</span>
-              </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: 20 }}>{p.credits}</div>
+
               <SignUpButton mode="modal">
                 <button
                   className={p.highlight ? "btn-primary" : "btn-secondary"}
-                  style={{ width: "100%", padding: "10px" }}
+                  style={{ width: "100%" }}
                 >
                   {p.cta}
                 </button>
@@ -298,13 +350,13 @@ export default async function LandingPage() {
       <footer
         style={{
           borderTop: "1px solid var(--border-subtle)",
-          padding: "32px 40px",
+          padding: "24px",
           textAlign: "center",
           color: "var(--text-muted)",
-          fontSize: "0.8rem",
+          fontSize: "0.78rem",
         }}
       >
-        © 2025 ZoneX. All rights reserved. · Generated model photos are fully synthetic — no real people.
+        © 2026 ZoneX. Virtual model imagery is synthetically generated for commercial product presentation.
       </footer>
     </div>
   );

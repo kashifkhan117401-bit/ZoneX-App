@@ -2,109 +2,127 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 import {
+  Aperture,
   LayoutDashboard,
   Camera,
   Users,
   FolderOpen,
   Settings,
-  Zap,
-  Sparkles,
+  ShieldCheck,
   CreditCard,
 } from "lucide-react";
 
+interface SidebarProps {
+  isAdmin?: boolean;
+  credits?: number | null;
+  plan?: string;
+}
+
 const navItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard", exact: true },
-  { href: "/dashboard/product", icon: Camera, label: "Product Photos", badge: "2 cr" },
-  { href: "/dashboard/model", icon: Users, label: "Model Studio", badge: "3 cr" },
+  { href: "/dashboard", icon: LayoutDashboard, label: "Overview", exact: true },
+  { href: "/dashboard/product", icon: Camera, label: "Product Studio" },
+  { href: "/dashboard/model", icon: Users, label: "Model Studio" },
   { href: "/dashboard/projects", icon: FolderOpen, label: "Projects" },
   { href: "/dashboard/settings", icon: Settings, label: "Settings" },
 ];
 
-export function Sidebar() {
+export function Sidebar({ isAdmin = false, credits = null, plan = "studio" }: SidebarProps) {
   const pathname = usePathname();
+  const { user } = useUser();
+
+  const displayName =
+    user?.fullName ||
+    user?.firstName ||
+    user?.username ||
+    "Workspace Member";
+  const displayEmail = user?.primaryEmailAddress?.emailAddress || "";
+  const formattedPlan = plan
+    ? `${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan`
+    : "Studio";
 
   return (
     <aside className="sidebar">
       {/* Logo */}
       <div
         style={{
-          padding: "20px 16px 16px",
+          padding: "18px 16px 14px",
           borderBottom: "1px solid var(--border-subtle)",
         }}
       >
-        <Link href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}>
+        <Link href="/dashboard" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <div
             style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background: "#ffffff",
+              width: 30,
+              height: 30,
+              borderRadius: 7,
+              background: "var(--brand-500)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               flexShrink: 0,
             }}
           >
-            <Zap size={18} color="#000000" />
+            <Aperture size={17} color="#ffffff" />
           </div>
           <span
             style={{
               fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontWeight: 800,
+              fontWeight: 700,
               fontSize: "1.05rem",
-              color: "#ffffff",
+              color: "var(--text-primary)",
+              letterSpacing: "-0.02em",
             }}
           >
-            Zone<span style={{ color: "rgba(255,255,255,0.6)" }}>X</span>
+            ZoneX
           </span>
         </Link>
       </div>
 
-      {/* Credits badge */}
-      <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border-subtle)" }}>
+      {/* Workspace / Credits card */}
+      <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border-subtle)" }}>
         <div
           style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid var(--border-default)",
-            borderRadius: 10,
-            padding: "10px 14px",
+            background: "var(--bg-card)",
+            border: "1px solid var(--border-subtle)",
+            borderRadius: 8,
+            padding: "10px 12px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
+            gap: 8,
           }}
         >
           <div>
-            <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginBottom: 2 }}>Credits remaining</div>
-            <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "#ffffff" }}>20</div>
+            <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginBottom: 2 }}>
+              {credits !== null ? "Credits remaining" : "Workspace"}
+            </div>
+            <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
+              {credits !== null ? credits.toLocaleString() : "Active"}
+            </div>
           </div>
           <Link href="/dashboard/settings#billing">
             <button
+              className="btn-secondary"
               style={{
-                background: "#ffffff",
-                border: "1px solid #ffffff",
-                borderRadius: 7,
-                color: "#000000",
                 fontSize: "0.72rem",
-                fontWeight: 700,
-                padding: "5px 10px",
-                cursor: "pointer",
+                padding: "5px 9px",
                 display: "flex",
                 alignItems: "center",
                 gap: 4,
               }}
             >
-              <CreditCard size={11} /> Top up
+              <CreditCard size={11} /> Billing
             </button>
           </Link>
         </div>
       </div>
 
       {/* Navigation */}
-      <nav style={{ flex: 1, padding: "8px 8px", overflowY: "auto" }}>
-        <div style={{ fontSize: "0.68rem", fontWeight: 600, color: "var(--text-muted)", padding: "8px 8px 4px", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-          Studio
+      <nav style={{ flex: 1, padding: "10px 8px", overflowY: "auto" }}>
+        <div style={{ fontSize: "0.68rem", fontWeight: 600, color: "var(--text-muted)", padding: "6px 10px 4px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+          Workspace
         </div>
         {navItems.map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -119,45 +137,64 @@ export function Sidebar() {
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  padding: "9px 10px",
-                  borderRadius: 8,
-                  background: active ? "#ffffff" : "transparent",
-                  border: active ? "1px solid #ffffff" : "1px solid transparent",
-                  color: active ? "#000000" : "var(--text-secondary)",
+                  padding: "8px 10px",
+                  borderRadius: 7,
+                  background: active ? "var(--bg-overlay)" : "transparent",
+                  border: active ? "1px solid var(--border-default)" : "1px solid transparent",
+                  color: active ? "var(--text-primary)" : "var(--text-secondary)",
                   transition: "all 0.15s",
                   cursor: "pointer",
                 }}
                 className={!active ? "sidebar-nav-item" : ""}
               >
-                <item.icon size={16} style={{ flexShrink: 0 }} />
-                <span style={{ fontSize: "0.875rem", fontWeight: active ? 700 : 400, flex: 1 }}>
+                <item.icon size={16} color={active ? "var(--brand-400)" : "currentColor"} style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: "0.85rem", fontWeight: active ? 600 : 400, flex: 1 }}>
                   {item.label}
                 </span>
-                {item.badge && (
-                  <span
-                    style={{
-                      fontSize: "0.62rem",
-                      background: active ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.08)",
-                      border: active ? "1px solid rgba(0,0,0,0.2)" : "1px solid rgba(255,255,255,0.16)",
-                      color: active ? "#000000" : "#ffffff",
-                      borderRadius: 99,
-                      padding: "1px 6px",
-                      fontWeight: 600,
-                    }}
-                  >
-                    {item.badge}
-                  </span>
-                )}
               </div>
             </Link>
           );
         })}
+
+        {/* Admin-only navigation */}
+        {isAdmin && (
+          <div style={{ marginTop: 14 }}>
+            <div style={{ fontSize: "0.68rem", fontWeight: 600, color: "var(--text-muted)", padding: "6px 10px 4px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              Administration
+            </div>
+            <Link
+              href="/dashboard/admin"
+              style={{ textDecoration: "none", display: "block" }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  padding: "8px 10px",
+                  borderRadius: 7,
+                  background: pathname.startsWith("/dashboard/admin") ? "var(--brand-soft)" : "transparent",
+                  border: pathname.startsWith("/dashboard/admin") ? "1px solid var(--brand-border)" : "1px solid transparent",
+                  color: pathname.startsWith("/dashboard/admin") ? "var(--brand-400)" : "var(--text-secondary)",
+                  transition: "all 0.15s",
+                  cursor: "pointer",
+                }}
+                className={!pathname.startsWith("/dashboard/admin") ? "sidebar-nav-item" : ""}
+              >
+                <ShieldCheck size={16} style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: "0.85rem", fontWeight: pathname.startsWith("/dashboard/admin") ? 600 : 400, flex: 1 }}>
+                  Admin Console
+                </span>
+              </div>
+            </Link>
+          </div>
+        )}
       </nav>
 
       {/* Bottom user area */}
       <div
         style={{
-          padding: "12px 16px",
+          padding: "12px 14px",
           borderTop: "1px solid var(--border-subtle)",
           display: "flex",
           alignItems: "center",
@@ -173,17 +210,18 @@ export function Sidebar() {
         />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            My Account
+            {displayName}
           </div>
-          <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Free plan</div>
+          <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {displayEmail || formattedPlan}
+          </div>
         </div>
-        <Sparkles size={14} color="var(--text-muted)" />
       </div>
 
       <style>{`
         .sidebar-nav-item:hover {
-          background: rgba(255,255,255,0.07) !important;
-          color: #ffffff !important;
+          background: rgba(255, 255, 255, 0.04) !important;
+          color: var(--text-primary) !important;
         }
       `}</style>
     </aside>

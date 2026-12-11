@@ -1,18 +1,17 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Camera,
   Users,
-  Zap,
   TrendingUp,
   Clock,
   ArrowRight,
   Image as ImageIcon,
-  Sparkles,
 } from "lucide-react";
 import { getLocalGenerations, type StoredGeneration } from "@/lib/image-client";
+import { getWorkspaceSummaryAction, type WorkspaceSummary } from "@/lib/actions/workspace";
 
 const EMPTY_GENERATIONS: StoredGeneration[] = [];
 let cachedRawGenerations: string | null = null;
@@ -49,127 +48,143 @@ function formatRelativeTime(isoDate: string): string {
 }
 
 export default function DashboardPage() {
-  const recentGenerations = useSyncExternalStore(
+  const localGenerations = useSyncExternalStore(
     subscribeToStorage,
     getClientGenerationsSnapshot,
     getServerGenerationsSnapshot
   );
+  const [summary, setSummary] = useState<WorkspaceSummary | null>(null);
 
-  const totalGenerated = recentGenerations.length;
-  const totalCreditsUsed = recentGenerations.reduce((sum, g) => sum + (g.creditsUsed || 0), 0);
+  useEffect(() => {
+    getWorkspaceSummaryAction().then(setSummary);
+  }, []);
+
+  const recentGenerations =
+    summary?.dbConnected && summary.recentGenerations.length > 0
+      ? summary.recentGenerations
+      : localGenerations;
+
+  const totalGenerated =
+    summary?.dbConnected ? summary.totalGenerated : localGenerations.length;
+  const totalCreditsUsed =
+    summary?.dbConnected
+      ? summary.creditsUsed
+      : localGenerations.reduce((sum, g) => sum + (g.creditsUsed || 0), 0);
   const lastGenerationTime =
-    recentGenerations.length > 0 ? formatRelativeTime(recentGenerations[0].createdAt) : "—";
+    recentGenerations.length > 0
+      ? formatRelativeTime(recentGenerations[0].createdAt)
+      : "—";
 
   return (
-    <div style={{ padding: "32px 40px", maxWidth: 1100, margin: "0 auto" }}>
+    <div style={{ padding: "32px 36px", maxWidth: 1080, margin: "0 auto" }}>
       {/* Header */}
-      <div style={{ marginBottom: 32 }}>
-        <h1 style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: 6 }}>
-          Welcome to <span className="gradient-text">ZoneX</span> ✦
+      <div style={{ marginBottom: 28 }}>
+        <h1 style={{ fontSize: "1.6rem", fontWeight: 700, margin: "0 0 6px" }}>
+          Studio Overview
         </h1>
-        <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
-          Create studio-grade product photos and model shoots in seconds.
+        <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", margin: 0 }}>
+          Create catalog product photography and model lookbooks for your store.
         </p>
       </div>
 
       {/* Quick actions */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 32 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 28 }}>
         <Link href="/dashboard/product" style={{ textDecoration: "none" }}>
-          <div
-            className="card gradient-border"
-            style={{
-              padding: 24,
-              background: "#0f0f0f",
-              cursor: "pointer",
-              transition: "all 0.2s",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 }}>
+          <div className="card" style={{ padding: 22, cursor: "pointer" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
               <div
                 style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: "#ffffff",
+                  width: 40,
+                  height: 40,
+                  borderRadius: 8,
+                  background: "var(--brand-soft)",
+                  border: "1px solid var(--brand-border)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Camera size={22} color="#000000" />
+                <Camera size={20} color="var(--brand-400)" />
               </div>
-              <ArrowRight size={18} color="var(--text-muted)" />
+              <ArrowRight size={17} color="var(--text-muted)" />
             </div>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>Product Photography</h2>
+            <h2 style={{ fontSize: "1.05rem", fontWeight: 700, margin: "0 0 6px", color: "var(--text-primary)" }}>
+              Product Photography
+            </h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
-              Upload a product and swap backgrounds with studio, lifestyle, or custom scenes.
+              Upload a product photo and composite it into studio, lifestyle, or custom scenes.
             </p>
-            <div style={{ marginTop: 14 }}>
-              <span className="badge badge-blue" style={{ fontSize: "0.65rem" }}><Zap size={10} /> 1–2 credits per image</span>
-            </div>
           </div>
         </Link>
 
         <Link href="/dashboard/model" style={{ textDecoration: "none" }}>
-          <div
-            className="card gradient-border"
-            style={{
-              padding: 24,
-              background: "#0f0f0f",
-              cursor: "pointer",
-              transition: "all 0.2s",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 }}>
+          <div className="card" style={{ padding: 22, cursor: "pointer" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
               <div
                 style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: "#ffffff",
+                  width: 40,
+                  height: 40,
+                  borderRadius: 8,
+                  background: "var(--brand-soft)",
+                  border: "1px solid var(--brand-border)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <Users size={22} color="#000000" />
+                <Users size={20} color="var(--brand-400)" />
               </div>
-              <ArrowRight size={18} color="var(--text-muted)" />
+              <ArrowRight size={17} color="var(--text-muted)" />
             </div>
-            <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginBottom: 6, color: "#ffffff" }}>Model Studio</h2>
+            <h2 style={{ fontSize: "1.05rem", fontWeight: 700, margin: "0 0 6px", color: "var(--text-primary)" }}>
+              Model Studio
+            </h2>
             <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
-              Create photorealistic virtual models wearing, holding, or showcasing your products.
+              Showcase apparel, accessories, or cosmetics with customizable studio models.
             </p>
-            <div style={{ marginTop: 14 }}>
-              <span className="badge badge-purple" style={{ fontSize: "0.65rem" }}><Sparkles size={10} /> 2–3 credits per image</span>
-            </div>
           </div>
         </Link>
       </div>
 
       {/* Stats row */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 32 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 32 }}>
         {[
-          { icon: ImageIcon, label: "Total Generated", value: String(totalGenerated), sub: "studio renders" },
-          { icon: TrendingUp, label: "Credits Used", value: String(totalCreditsUsed), sub: "of 20 free credits" },
-          { icon: Clock, label: "Last Generation", value: lastGenerationTime, sub: totalGenerated > 0 ? recentGenerations[0].provider : "no generations yet" },
+          { icon: ImageIcon, label: "Total Renders", value: String(totalGenerated), sub: "images created" },
+          {
+            icon: TrendingUp,
+            label: "Credits Used",
+            value: String(totalCreditsUsed),
+            sub: summary?.credits !== null && summary?.credits !== undefined
+              ? `${summary.credits} credits remaining`
+              : "session total",
+          },
+          {
+            icon: Clock,
+            label: "Last Activity",
+            value: lastGenerationTime,
+            sub: recentGenerations.length > 0 ? recentGenerations[0].label : "no renders yet",
+          },
         ].map((stat) => (
-          <div key={stat.label} className="card" style={{ padding: 20 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+          <div key={stat.label} className="card" style={{ padding: 18 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
               <stat.icon size={15} color="var(--text-muted)" />
               <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>{stat.label}</span>
             </div>
-            <div style={{ fontSize: "1.75rem", fontWeight: 800, color: "#ffffff", marginBottom: 2 }}>{stat.value}</div>
-            <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{stat.sub}</div>
+            <div style={{ fontSize: "1.55rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: 2, fontVariantNumeric: "tabular-nums" }}>
+              {stat.value}
+            </div>
+            <div style={{ fontSize: "0.74rem", color: "var(--text-muted)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {stat.sub}
+            </div>
           </div>
         ))}
       </div>
 
       {/* Recent Generations */}
       <div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontSize: "1rem", fontWeight: 700, margin: 0 }}>Recent Generations</h2>
-          <Link href="/dashboard/projects" style={{ fontSize: "0.8rem", color: "#ffffff", textDecoration: "none", opacity: 0.8 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <h2 style={{ fontSize: "1rem", fontWeight: 700, margin: 0 }}>Recent Renders</h2>
+          <Link href="/dashboard/projects" style={{ fontSize: "0.8rem", color: "var(--brand-400)", textDecoration: "none", fontWeight: 500 }}>
             View projects →
           </Link>
         </div>
@@ -180,27 +195,27 @@ export default function DashboardPage() {
             style={{
               padding: 40,
               textAlign: "center",
-              border: "1px dashed rgba(255,255,255,0.18)",
+              borderStyle: "dashed",
             }}
           >
-            <ImageIcon size={28} color="var(--text-muted)" style={{ margin: "0 auto 10px" }} />
-            <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 4 }}>
-              No generated images yet
+            <ImageIcon size={26} color="var(--text-muted)" style={{ margin: "0 auto 10px" }} />
+            <div style={{ fontWeight: 600, fontSize: "0.95rem", marginBottom: 4 }}>
+              No renders yet
             </div>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", margin: "0 0 16px" }}>
-              Upload a product photo in Product Photography or Model Studio to create your first studio render.
+            <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", margin: "0 0 18px" }}>
+              Upload a product image in Product Studio or Model Studio to create your first shot.
             </p>
-            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-              <Link href="/dashboard/product" className="btn-primary" style={{ textDecoration: "none", fontSize: "0.8rem", padding: "8px 16px" }}>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+              <Link href="/dashboard/product" className="btn-primary" style={{ textDecoration: "none", fontSize: "0.82rem", padding: "8px 16px" }}>
                 Open Product Studio
               </Link>
-              <Link href="/dashboard/settings#api-keys" className="btn-secondary" style={{ textDecoration: "none", fontSize: "0.8rem", padding: "8px 16px" }}>
-                Configure API Keys
+              <Link href="/dashboard/model" className="btn-secondary" style={{ textDecoration: "none", fontSize: "0.82rem", padding: "8px 16px" }}>
+                Open Model Studio
               </Link>
             </div>
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 14 }}>
             {recentGenerations.map((gen) => (
               <div key={gen.id} className="card" style={{ overflow: "hidden" }}>
                 <div style={{ position: "relative", aspectRatio: "1", background: "var(--bg-overlay)" }}>
@@ -211,17 +226,17 @@ export default function DashboardPage() {
                     style={{ width: "100%", height: "100%", objectFit: "cover" }}
                   />
                   <div style={{ position: "absolute", top: 8, left: 8 }}>
-                    <span className="badge badge-blue" style={{ fontSize: "0.6rem", background: "rgba(0,0,0,0.75)" }}>
+                    <span className="badge badge-neutral" style={{ fontSize: "0.62rem", background: "rgba(9, 9, 11, 0.8)" }}>
                       {gen.type === "product" ? "Product" : "Model"}
                     </span>
                   </div>
                 </div>
                 <div style={{ padding: "10px 12px" }}>
-                  <div style={{ fontSize: "0.78rem", fontWeight: 500, color: "var(--text-primary)", marginBottom: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontSize: "0.8rem", fontWeight: 500, color: "var(--text-primary)", marginBottom: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {gen.label}
                   </div>
-                  <div style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>
-                    {formatRelativeTime(gen.createdAt)} · {gen.provider}
+                  <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>
+                    {formatRelativeTime(gen.createdAt)}
                   </div>
                 </div>
               </div>

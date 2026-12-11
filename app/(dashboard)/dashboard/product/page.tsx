@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition, useCallback, useEffect } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import {
   Camera,
@@ -12,41 +11,37 @@ import {
   Maximize2,
   FolderPlus,
   Layers,
-  Sparkle,
-  AlertTriangle,
-  KeyRound,
+  AlertCircle,
 } from "lucide-react";
 import { UploadZone } from "@/components/shared/UploadZone";
 import { BeforeAfterSlider } from "@/components/canvas/BeforeAfterSlider";
-import { generateProductAction, type ImageProvider } from "@/lib/actions/generate-product";
+import { generateProductAction } from "@/lib/actions/generate-product";
 import { upscaleAction } from "@/lib/actions/upscale";
-import { getProviderStatusAction, type ProviderStatus } from "@/lib/actions/providers";
-import { ProviderSelector, PROVIDERS } from "@/components/canvas/ProviderSelector";
+import { getStudioAvailabilityAction, type StudioAvailability } from "@/lib/actions/providers";
 import {
   prepareProductImage,
   splitDataUrl,
   downloadGeneratedImage,
-  getSavedApiKeys,
   recordLocalGeneration,
 } from "@/lib/image-client";
 import { getProjectsAction, type ProjectItem } from "@/lib/actions/projects";
 
 // ──────────────────────────────────────────────────────────
-// Data
+// Scene & Camera Configuration
 // ──────────────────────────────────────────────────────────
 const BACKGROUNDS = [
   { id: "marble-white", label: "White Marble", prompt: "white marble surface, bright studio lighting, soft reflections" },
   { id: "wood-oak", label: "Oak Wood", prompt: "warm oak wood table surface, natural side lighting" },
   { id: "minimalist-studio", label: "Studio White", prompt: "clean white studio backdrop, soft diffused lighting, professional" },
-  { id: "gradient-dark", label: "Dark Gradient", prompt: "deep charcoal to black gradient background, dramatic lighting" },
-  { id: "gradient-warm", label: "Warm Gradient", prompt: "warm peach to coral gradient background, soft glow" },
-  { id: "outdoor-nature", label: "Outdoor Nature", prompt: "lush green outdoor setting, dappled sunlight, bokeh background" },
+  { id: "gradient-dark", label: "Dark Studio", prompt: "deep slate to charcoal gradient background, dramatic studio lighting" },
+  { id: "gradient-warm", label: "Warm Studio", prompt: "warm neutral sandstone backdrop, soft directional sunlight" },
+  { id: "outdoor-nature", label: "Outdoor Nature", prompt: "lush green outdoor setting, dappled sunlight, natural bokeh" },
   { id: "cafe", label: "Café Scene", prompt: "cozy café table, warm ambient light, blurred background" },
-  { id: "concrete", label: "Urban Concrete", prompt: "raw concrete surface, moody industrial lighting" },
+  { id: "concrete", label: "Urban Concrete", prompt: "raw architectural concrete surface, soft natural lighting" },
   { id: "silk-draped", label: "Silk Fabric", prompt: "flowing luxurious white silk fabric backdrop, soft highlights" },
-  { id: "podium-pastel", label: "Pastel Podium", prompt: "minimalist pastel geometric podium, soft shadows, modern aesthetic" },
-  { id: "beach-sand", label: "Sunlit Sand", prompt: "golden beach sand surface, bright warm sunlight, coastal vibe" },
-  { id: "custom", label: "Custom Prompt", prompt: "" },
+  { id: "podium-pastel", label: "Minimal Podium", prompt: "minimalist neutral geometric podium, soft studio shadows" },
+  { id: "beach-sand", label: "Sunlit Sand", prompt: "natural beach sand surface, warm coastal sunlight" },
+  { id: "custom", label: "Custom Scene", prompt: "" },
 ];
 
 const ANGLES = [
@@ -74,37 +69,20 @@ export default function ProductPage() {
   const [generatedUrl, setGeneratedUrl] = useState<string>("");
   const [generationError, setGenerationError] = useState<string>("");
   const [showComparison, setShowComparison] = useState(false);
-  const [provider, setProvider] = useState<ImageProvider>("gemini-2.5");
   const [isPending, startTransition] = useTransition();
   const [isUpscaling, setIsUpscaling] = useState(false);
   const [isUpscaled, setIsUpscaled] = useState(false);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [selectedProject, setSelectedProject] = useState<string>("");
   const [isBatchMode, setIsBatchMode] = useState(false);
-  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
-  const [localKeysReady, setLocalKeysReady] = useState({ gemini: false, fal: false });
+  const [availability, setAvailability] = useState<StudioAvailability | null>(null);
 
   useEffect(() => {
     getProjectsAction().then((res) => {
       if (res.data) setProjects(res.data);
     });
-    getProviderStatusAction().then((status) => {
-      const saved = getSavedApiKeys();
-      const hasLocalGemini = Boolean(saved.geminiApiKey);
-      const hasLocalFal = Boolean(saved.falKey);
-      setLocalKeysReady({ gemini: hasLocalGemini, fal: hasLocalFal });
-      setProviderStatus(status);
-      const geminiReadyNow = status.geminiConfigured || hasLocalGemini;
-      const falReadyNow = status.falConfigured || hasLocalFal;
-      if (!geminiReadyNow && falReadyNow) {
-        setProvider("fal-flux");
-      }
-    });
+    getStudioAvailabilityAction().then(setAvailability);
   }, []);
-
-  const geminiReady = (providerStatus?.geminiConfigured ?? false) || localKeysReady.gemini;
-  const falReady = (providerStatus?.falConfigured ?? false) || localKeysReady.fal;
-  const anyProviderReady = geminiReady || falReady;
 
   const handleFile = useCallback((file: File, url: string) => {
     setProductFile(file);
@@ -128,7 +106,6 @@ export default function ProductPage() {
 
     const bg = BACKGROUNDS.find((b) => b.id === selectedBg)!;
     const prompt = selectedBg === "custom" ? customBgPrompt.trim() : bg.prompt;
-    const providerInfo = PROVIDERS.find((p) => p.id === provider)!;
 
     setGenerationError("");
 
@@ -153,8 +130,7 @@ export default function ProductPage() {
         return;
       }
 
-      const savedKeys = getSavedApiKeys();
-      const toastId = toast.loading(`Generating with ${providerInfo.name}...`, {
+      const toastId = toast.loading("Rendering studio product photo...", {
         duration: 60000,
       });
 
@@ -165,12 +141,9 @@ export default function ProductPage() {
           angle: selectedAngle,
           aspectRatio: selectedRatio,
           customPrompt: selectedBg === "custom" ? customBgPrompt.trim() : undefined,
-          provider,
           productImageBase64: base64,
           productImageMime: mime,
           projectId: selectedProject || undefined,
-          geminiApiKey: savedKeys.geminiApiKey,
-          falApiKey: savedKeys.falKey,
         });
 
         toast.dismiss(toastId);
@@ -186,18 +159,13 @@ export default function ProductPage() {
             type: "product",
             label: selectedBg === "custom" ? customBgPrompt.trim().slice(0, 48) : bg.label,
             imageUrl: result.imageUrl,
-            provider: result.modelUsed || providerInfo.name,
             creditsUsed: result.creditsUsed || 1,
             createdAt: new Date().toISOString(),
           });
 
-          const note = result.switchedProvider
-            ? ` (auto-routed to ${result.modelUsed || result.provider})`
-            : "";
-          toast.success(`Product photo created!${note}`);
+          toast.success("Product photo ready!");
         } else {
-          const errMsg =
-            result.error ?? "Generation failed. Check your API key or try another provider.";
+          const errMsg = result.error ?? "Rendering failed. Please try again.";
           setGenerationError(errMsg);
           toast.error(errMsg);
         }
@@ -206,7 +174,7 @@ export default function ProductPage() {
         const errMsg =
           err instanceof Error
             ? err.message
-            : "Request failed. Make sure the image is under 20 MB and your API key is valid.";
+            : "Request failed. Make sure the image is under 20 MB and try again.";
         setGenerationError(errMsg);
         toast.error(errMsg);
       }
@@ -216,17 +184,16 @@ export default function ProductPage() {
   const handleUpscale = async () => {
     if (!generatedUrl || isUpscaling) return;
     setIsUpscaling(true);
-    const toastId = toast.loading("Upscaling to 4K high resolution (ESRGAN 4×)...");
+    const toastId = toast.loading("Upscaling to 4K high resolution...");
     try {
-      const savedKeys = getSavedApiKeys();
-      const res = await upscaleAction(generatedUrl, savedKeys.falKey);
+      const res = await upscaleAction(generatedUrl);
       toast.dismiss(toastId);
       if (res.success && res.imageUrl) {
         setGeneratedUrl(res.imageUrl);
         setIsUpscaled(true);
-        toast.success("Image upscaled to 4K ultra-sharp resolution!");
+        toast.success("Image upscaled to 4K resolution!");
       } else {
-        toast.error(res.error ?? "Upscaling failed.");
+        toast.error(res.error ?? "Upscaling is currently unavailable.");
       }
     } catch {
       toast.dismiss(toastId);
@@ -243,41 +210,38 @@ export default function ProductPage() {
   };
 
   return (
-    <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
+    <div className="studio-shell">
       {/* ── Main Canvas ── */}
-      <div style={{ flex: 1, overflow: "auto", padding: 32 }}>
+      <div className="studio-canvas">
         <div style={{ maxWidth: 840, margin: "0 auto" }}>
           {/* Header */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20, gap: 12, flexWrap: "wrap" }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                <Camera size={22} color="#ffffff" />
-                <h1 style={{ fontSize: "1.5rem", fontWeight: 800, margin: 0 }}>Product Photography</h1>
-                <span className="badge badge-blue" style={{ fontSize: "0.65rem" }}>
-                  {PROVIDERS.find((p) => p.id === provider)?.credits} / image
-                </span>
+                <Camera size={20} color="var(--brand-400)" />
+                <h1 style={{ fontSize: "1.4rem", fontWeight: 700, margin: 0 }}>Product Photography</h1>
               </div>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", margin: 0 }}>
-                Transform raw product images into studio-grade commercial catalog photos.
+                Upload a raw product image to place it into a commercial studio or lifestyle scene.
               </p>
             </div>
 
             {/* Mode toggle */}
-            <div style={{ display: "flex", gap: 6, background: "var(--bg-card)", padding: 4, borderRadius: 8, border: "1px solid var(--border-subtle)" }}>
+            <div style={{ display: "flex", gap: 4, background: "var(--bg-surface)", padding: 4, borderRadius: 8, border: "1px solid var(--border-subtle)" }}>
               <button
                 onClick={() => setIsBatchMode(false)}
                 style={{
                   padding: "5px 12px",
                   borderRadius: 6,
                   border: "none",
-                  background: !isBatchMode ? "#ffffff" : "transparent",
-                  color: !isBatchMode ? "#000000" : "#ffffff",
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
+                  background: !isBatchMode ? "var(--brand-500)" : "transparent",
+                  color: !isBatchMode ? "#ffffff" : "var(--text-secondary)",
+                  fontSize: "0.76rem",
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
-                Single Image
+                Single Shot
               </button>
               <button
                 onClick={() => setIsBatchMode(true)}
@@ -285,50 +249,41 @@ export default function ProductPage() {
                   padding: "5px 12px",
                   borderRadius: 6,
                   border: "none",
-                  background: isBatchMode ? "#ffffff" : "transparent",
-                  color: isBatchMode ? "#000000" : "#ffffff",
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
+                  background: isBatchMode ? "var(--brand-500)" : "transparent",
+                  color: isBatchMode ? "#ffffff" : "var(--text-secondary)",
+                  fontSize: "0.76rem",
+                  fontWeight: 600,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
-                  gap: 4,
+                  gap: 5,
                 }}
               >
-                <Layers size={13} /> Batch Mode
+                <Layers size={13} /> Batch
               </button>
             </div>
           </div>
 
-          {/* Missing API Key Banner */}
-          {providerStatus && !anyProviderReady && (
+          {/* Service Notice if unconfigured */}
+          {availability && !availability.ready && (
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                padding: "12px 16px",
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.28)",
-                borderRadius: 10,
-                marginBottom: 20,
+                gap: 10,
+                padding: "12px 14px",
+                background: "var(--warning-soft)",
+                border: "1px solid var(--warning-border)",
+                borderRadius: 8,
+                marginBottom: 18,
+                fontSize: "0.8rem",
+                color: "#fcd34d",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <KeyRound size={16} color="#ffffff" style={{ flexShrink: 0 }} />
-                <span style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  <strong style={{ color: "#ffffff" }}>API key required for live generation:</strong> Add{" "}
-                  <code>GEMINI_API_KEY</code> or <code>FAL_KEY</code> in <code>.env.local</code> or configure it in Settings.
-                </span>
-              </div>
-              <Link
-                href="/dashboard/settings#api-keys"
-                className="btn-secondary"
-                style={{ fontSize: "0.74rem", padding: "6px 12px", whiteSpace: "nowrap", textDecoration: "none" }}
-              >
-                Configure Keys
-              </Link>
+              <AlertCircle size={16} style={{ flexShrink: 0 }} />
+              <span>
+                Studio rendering is currently offline. Please contact your workspace administrator to enable rendering.
+              </span>
             </div>
           )}
 
@@ -338,39 +293,28 @@ export default function ProductPage() {
               style={{
                 display: "flex",
                 alignItems: "flex-start",
-                justifyContent: "space-between",
-                gap: 12,
-                padding: "12px 16px",
-                background: "rgba(255,255,255,0.07)",
-                border: "1px solid rgba(255,255,255,0.45)",
-                borderRadius: 10,
-                marginBottom: 20,
+                gap: 10,
+                padding: "12px 14px",
+                background: "var(--error-soft)",
+                border: "1px solid var(--error-border)",
+                borderRadius: 8,
+                marginBottom: 18,
+                fontSize: "0.82rem",
+                color: "#fca5a5",
+                lineHeight: 1.45,
               }}
             >
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                <AlertTriangle size={16} color="#ffffff" style={{ flexShrink: 0, marginTop: 2 }} />
-                <div style={{ fontSize: "0.8rem", color: "#ffffff", lineHeight: 1.45 }}>
-                  {generationError}
-                </div>
-              </div>
-              {generationError.toLowerCase().includes("api key") && (
-                <Link
-                  href="/dashboard/settings#api-keys"
-                  className="btn-secondary"
-                  style={{ fontSize: "0.74rem", padding: "5px 10px", whiteSpace: "nowrap", textDecoration: "none" }}
-                >
-                  Open API Keys
-                </Link>
-              )}
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{generationError}</span>
             </div>
           )}
 
           {/* Upload area */}
           {!generatedUrl && !isPending && (
-            <div className="card" style={{ padding: 24, marginBottom: 24 }}>
+            <div className="card" style={{ padding: 22, marginBottom: 24 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                  {isBatchMode ? "STEP 1 — Upload product photo" : "STEP 1 — Upload your raw product photo"}
+                <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-primary)" }}>
+                  {isBatchMode ? "Upload product photo for batch styling" : "1. Upload raw product photo"}
                 </div>
                 {projects.length > 0 && (
                   <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-muted)" }}>
@@ -383,7 +327,7 @@ export default function ProductPage() {
                         color: "var(--text-primary)",
                         border: "1px solid var(--border-default)",
                         borderRadius: 6,
-                        padding: "3px 8px",
+                        padding: "4px 8px",
                         fontSize: "0.75rem",
                       }}
                     >
@@ -401,74 +345,55 @@ export default function ProductPage() {
 
           {/* Loading state */}
           {isPending && (
-            <div
-              className="card"
-              style={{
-                padding: 60,
-                textAlign: "center",
-                marginBottom: 24,
-                background: "#0f0f0f",
-              }}
-            >
-              <div style={{ position: "relative", display: "inline-block", marginBottom: 20 }}>
+            <div className="card" style={{ padding: 56, textAlign: "center", marginBottom: 24 }}>
+              <div style={{ position: "relative", display: "inline-block", marginBottom: 18 }}>
                 <div
                   style={{
-                    width: 64,
-                    height: 64,
-                    border: "2px solid rgba(255,255,255,0.18)",
-                    borderTop: "2px solid #ffffff",
+                    width: 52,
+                    height: 52,
+                    border: "2px solid var(--border-default)",
+                    borderTop: "2px solid var(--brand-500)",
                     borderRadius: "50%",
                     animation: "spin-slow 1s linear infinite",
                   }}
                 />
-                <Sparkles
-                  size={22}
-                  color="#ffffff"
-                  style={{
-                    position: "absolute",
-                    top: "50%",
-                    left: "50%",
-                    transform: "translate(-50%, -50%)",
-                  }}
-                />
               </div>
-              <div style={{ fontWeight: 700, fontSize: "1.05rem", marginBottom: 6 }}>
-                Generating with {PROVIDERS.find((p) => p.id === provider)?.name}...
+              <div style={{ fontWeight: 600, fontSize: "1rem", marginBottom: 6 }}>
+                Rendering product studio shot...
               </div>
               <div style={{ color: "var(--text-muted)", fontSize: "0.82rem" }}>
-                Preserving your exact product · Compositing scene · Simulating studio reflections & lighting
+                Preserving product geometry · Compositing background · Balancing shadows & reflections
               </div>
-              <div className="shimmer" style={{ height: 4, borderRadius: 99, marginTop: 24, width: "60%", margin: "24px auto 0" }} />
+              <div className="shimmer" style={{ height: 4, borderRadius: 99, width: "55%", margin: "22px auto 0" }} />
             </div>
           )}
 
           {/* Result */}
           {generatedUrl && !isPending && (
             <div className="animate-fade-in">
-              {/* Toggle */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                 <div style={{ display: "flex", gap: 8 }}>
                   <button
                     onClick={() => setShowComparison(false)}
                     className={!showComparison ? "btn-primary" : "btn-secondary"}
-                    style={{ padding: "7px 16px", fontSize: "0.8rem" }}
+                    style={{ padding: "7px 14px", fontSize: "0.8rem" }}
                   >
-                    Result
+                    Rendered Photo
                   </button>
                   {productPreviewUrl && (
                     <button
                       onClick={() => setShowComparison(true)}
                       className={showComparison ? "btn-primary" : "btn-secondary"}
-                      style={{ padding: "7px 16px", fontSize: "0.8rem" }}
+                      style={{ padding: "7px 14px", fontSize: "0.8rem" }}
                     >
-                      Before / After Comparison
+                      Before / After
                     </button>
                   )}
                 </div>
 
                 {isUpscaled && (
-                  <span className="badge badge-green" style={{ fontSize: "0.7rem", display: "flex", alignItems: "center", gap: 4 }}>
-                    <Sparkle size={11} /> 4K Upscaled
+                  <span className="badge badge-green">
+                    4K Upscaled
                   </span>
                 )}
               </div>
@@ -480,39 +405,34 @@ export default function ProductPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={generatedUrl}
-                    alt="Generated product"
+                    alt="Rendered product"
                     onError={() => {
-                      setGenerationError("Generated image failed to load. Please click Re-render to try again.");
+                      setGenerationError("Rendered image failed to load. Please click Re-render to try again.");
                       setGeneratedUrl("");
                     }}
-                    style={{ width: "100%", maxHeight: "600px", objectFit: "contain", display: "block", borderRadius: 12 }}
+                    style={{ width: "100%", maxHeight: "600px", objectFit: "contain", display: "block" }}
                   />
                 )}
               </div>
 
-              {/* Action bar */}
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                 <button onClick={() => handleDownload("jpg")} className="btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <Download size={15} /> Download JPG
                 </button>
                 <button onClick={() => handleDownload("png")} className="btn-secondary" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <Download size={15} /> PNG
                 </button>
-                <button
-                  onClick={handleUpscale}
-                  disabled={isUpscaling || isUpscaled}
-                  className="btn-secondary"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 6,
-                    border: isUpscaled ? "1px solid #ffffff" : undefined,
-                    color: isUpscaled ? "#ffffff" : undefined,
-                  }}
-                >
-                  {isUpscaling ? <Loader2 size={15} className="animate-spin" /> : <Maximize2 size={15} />}
-                  {isUpscaled ? "4K Enhanced ✓" : "Upscale 4×"}
-                </button>
+                {availability?.upscaleReady && (
+                  <button
+                    onClick={handleUpscale}
+                    disabled={isUpscaling || isUpscaled}
+                    className="btn-secondary"
+                    style={{ display: "flex", alignItems: "center", gap: 6 }}
+                  >
+                    {isUpscaling ? <Loader2 size={15} className="animate-spin" /> : <Maximize2 size={15} />}
+                    {isUpscaled ? "4K Enhanced" : "Upscale 4×"}
+                  </button>
+                )}
                 <button
                   onClick={() => { setGeneratedUrl(""); setGenerationError(""); setShowComparison(false); }}
                   className="btn-secondary"
@@ -533,68 +453,51 @@ export default function ProductPage() {
         </div>
       </div>
 
-      {/* ── Control Sidebar ── */}
-      <aside
-        style={{
-          width: 380,
-          background: "var(--bg-card)",
-          borderLeft: "1px solid var(--border-subtle)",
-          padding: 24,
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: 20,
-        }}
-      >
+      {/* ── Inspector Sidebar ── */}
+      <aside className="studio-inspector">
         <div>
-          <h2 style={{ fontSize: "0.95rem", fontWeight: 700, margin: "0 0 4px" }}>Scene & Styling</h2>
-          <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", margin: 0 }}>
-            Configure environment, camera angle, and rendering provider.
+          <h2 style={{ fontSize: "0.95rem", fontWeight: 700, margin: "0 0 4px" }}>Scene & Framing</h2>
+          <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", margin: 0 }}>
+            Select environment surface, camera angle, and export ratio.
           </p>
-        </div>
-
-        {/* Provider Selector */}
-        <div>
-          <ProviderSelector
-            value={provider}
-            onChange={setProvider}
-            availability={providerStatus ? { geminiReady, falReady } : undefined}
-          />
         </div>
 
         {/* Background Picker */}
         <div>
-          <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 10 }}>
-            Background & Environment
+          <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>
+            Background Environment
           </label>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-            {BACKGROUNDS.map((bg) => (
-              <button
-                key={bg.id}
-                onClick={() => setSelectedBg(bg.id)}
-                style={{
-                  padding: "9px 12px",
-                  borderRadius: 8,
-                  border: `1px solid ${selectedBg === bg.id ? "#ffffff" : "var(--border-default)"}`,
-                  background: selectedBg === bg.id ? "#ffffff" : "var(--bg-input)",
-                  color: selectedBg === bg.id ? "#000000" : "var(--text-secondary)",
-                  fontSize: "0.78rem",
-                  fontWeight: selectedBg === bg.id ? 700 : 400,
-                  cursor: "pointer",
-                  textAlign: "left",
-                  transition: "all 0.15s",
-                }}
-              >
-                {bg.label}
-              </button>
-            ))}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
+            {BACKGROUNDS.map((bg) => {
+              const selected = selectedBg === bg.id;
+              return (
+                <button
+                  key={bg.id}
+                  onClick={() => setSelectedBg(bg.id)}
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${selected ? "var(--brand-500)" : "var(--border-default)"}`,
+                    background: selected ? "var(--brand-soft)" : "var(--bg-input)",
+                    color: selected ? "var(--text-primary)" : "var(--text-secondary)",
+                    fontSize: "0.78rem",
+                    fontWeight: selected ? 600 : 400,
+                    cursor: "pointer",
+                    textAlign: "left",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {bg.label}
+                </button>
+              );
+            })}
           </div>
 
           {selectedBg === "custom" && (
             <textarea
               className="input-base"
               rows={3}
-              placeholder="Describe your custom background scene (e.g. on a matte black slate surface with crisp studio rim lighting)..."
+              placeholder="Describe your custom scene (e.g. matte black slate surface with soft side window light)..."
               value={customBgPrompt}
               onChange={(e) => setCustomBgPrompt(e.target.value)}
               style={{ marginTop: 10, fontSize: "0.78rem" }}
@@ -604,63 +507,68 @@ export default function ProductPage() {
 
         {/* Angle */}
         <div>
-          <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 10 }}>
+          <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>
             Camera Angle
           </label>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {ANGLES.map((a) => (
-              <button
-                key={a.id}
-                onClick={() => setSelectedAngle(a.id)}
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 7,
-                  border: `1px solid ${selectedAngle === a.id ? "#ffffff" : "var(--border-default)"}`,
-                  background: selectedAngle === a.id ? "#ffffff" : "var(--bg-input)",
-                  color: selectedAngle === a.id ? "#000000" : "var(--text-secondary)",
-                  fontSize: "0.75rem",
-                  fontWeight: selectedAngle === a.id ? 700 : 400,
-                  cursor: "pointer",
-                  transition: "all 0.15s",
-                }}
-              >
-                {a.label}
-              </button>
-            ))}
+            {ANGLES.map((a) => {
+              const selected = selectedAngle === a.id;
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => setSelectedAngle(a.id)}
+                  style={{
+                    padding: "6px 11px",
+                    borderRadius: 7,
+                    border: `1px solid ${selected ? "var(--brand-500)" : "var(--border-default)"}`,
+                    background: selected ? "var(--brand-soft)" : "var(--bg-input)",
+                    color: selected ? "var(--text-primary)" : "var(--text-secondary)",
+                    fontSize: "0.75rem",
+                    fontWeight: selected ? 600 : 400,
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {a.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Aspect Ratio */}
         <div>
-          <label style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 10 }}>
-            Output Format & Aspect Ratio
+          <label style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-secondary)", display: "block", marginBottom: 8 }}>
+            Output Aspect Ratio
           </label>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-            {ASPECT_RATIOS.map((r) => (
-              <button
-                key={r.id}
-                onClick={() => setSelectedRatio(r.id)}
-                style={{
-                  padding: "8px 10px",
-                  borderRadius: 7,
-                  border: `1px solid ${selectedRatio === r.id ? "#ffffff" : "var(--border-default)"}`,
-                  background: selectedRatio === r.id ? "#ffffff" : "var(--bg-input)",
-                  color: selectedRatio === r.id ? "#000000" : "var(--text-secondary)",
-                  fontSize: "0.75rem",
-                  fontWeight: selectedRatio === r.id ? 700 : 400,
-                  cursor: "pointer",
-                  textAlign: "left",
-                  transition: "all 0.15s",
-                }}
-              >
-                <div style={{ fontWeight: 700, marginBottom: 1 }}>{r.id}</div>
-                <div style={{ fontSize: "0.65rem", color: selectedRatio === r.id ? "rgba(0,0,0,0.65)" : "var(--text-muted)" }}>{r.sub}</div>
-              </button>
-            ))}
+            {ASPECT_RATIOS.map((r) => {
+              const selected = selectedRatio === r.id;
+              return (
+                <button
+                  key={r.id}
+                  onClick={() => setSelectedRatio(r.id)}
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: 7,
+                    border: `1px solid ${selected ? "var(--brand-500)" : "var(--border-default)"}`,
+                    background: selected ? "var(--brand-soft)" : "var(--bg-input)",
+                    color: selected ? "var(--text-primary)" : "var(--text-secondary)",
+                    fontSize: "0.75rem",
+                    fontWeight: selected ? 600 : 400,
+                    cursor: "pointer",
+                    textAlign: "left",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  <div style={{ fontWeight: 600, marginBottom: 1 }}>{r.id}</div>
+                  <div style={{ fontSize: "0.66rem", color: "var(--text-muted)" }}>{r.sub}</div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Divider */}
         <div style={{ borderTop: "1px solid var(--border-subtle)" }} />
 
         {/* Generate button */}
@@ -671,8 +579,8 @@ export default function ProductPage() {
             className="btn-primary"
             style={{
               width: "100%",
-              padding: "13px",
-              fontSize: "0.95rem",
+              padding: "11px 16px",
+              fontSize: "0.9rem",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -680,15 +588,11 @@ export default function ProductPage() {
             }}
           >
             {isPending ? (
-              <><Loader2 size={16} style={{ animation: "spin-slow 1s linear infinite" }} /> Rendering Photo...</>
+              <><Loader2 size={16} className="animate-spin" /> Rendering Photo...</>
             ) : (
               <><Sparkles size={16} /> Generate Product Photo</>
             )}
           </button>
-
-          <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.72rem", marginTop: 8 }}>
-            {PROVIDERS.find((p) => p.id === provider)?.credits} per render · {PROVIDERS.find((p) => p.id === provider)?.name}
-          </p>
         </div>
       </aside>
     </div>

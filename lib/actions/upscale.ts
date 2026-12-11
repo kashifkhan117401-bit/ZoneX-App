@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
+import { getEffectiveProviderKeys } from "@/lib/admin";
 import { upscaleImage } from "@/lib/fal";
 
 export interface UpscaleResponse {
@@ -9,10 +10,7 @@ export interface UpscaleResponse {
   error?: string;
 }
 
-export async function upscaleAction(
-  imageUrl: string,
-  falApiKey?: string
-): Promise<UpscaleResponse> {
+export async function upscaleAction(imageUrl: string): Promise<UpscaleResponse> {
   try {
     try {
       await auth();
@@ -24,7 +22,8 @@ export async function upscaleAction(
       return { success: false, error: "No image URL provided for upscaling." };
     }
 
-    const result = await upscaleImage(imageUrl, falApiKey);
+    const keys = await getEffectiveProviderKeys();
+    const result = await upscaleImage(imageUrl, keys.falKey);
     return {
       success: true,
       imageUrl: result.imageUrl,

@@ -6,11 +6,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "ZoneX — Product Photography & Model Studio",
   description:
-    "Create studio-grade product photos and realistic model photoshoots for your e-commerce brand — no physical photoshoot required.",
-  keywords: "product photography, model studio, e-commerce, product photos, virtual photoshoot",
+    "Create studio-grade product photography and virtual model lookbooks for e-commerce brands.",
+  keywords: "product photography, model studio, e-commerce, product photos, catalog studio",
   openGraph: {
     title: "ZoneX — Product Photography Studio",
-    description: "Professional product photos and model shots for e-commerce",
+    description: "Studio-grade product photos and model lookbooks for e-commerce.",
     type: "website",
   },
 };
@@ -34,9 +34,9 @@ export default function RootLayout({
             position="bottom-right"
             toastOptions={{
               style: {
-                background: "#111111",
-                border: "1px solid rgba(255,255,255,0.2)",
-                color: "#ffffff",
+                background: "#18181c",
+                border: "1px solid #2e2e36",
+                color: "#f4f4f5",
               },
             }}
           />

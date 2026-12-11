@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { getDb, projects, users } from "@/lib/db";
 import { eq, desc } from "drizzle-orm";
 import { generateId } from "@/lib/utils";
@@ -13,34 +13,37 @@ export interface ProjectItem {
   count: number;
 }
 
-const DEFAULT_PROJECTS: ProjectItem[] = [
-  { id: "1", name: "Summer Collection 2025", productType: "clothing", count: 12, createdAt: new Date() },
-  { id: "2", name: "Tech Gadgets — Q3", productType: "gadget", count: 5, createdAt: new Date() },
-  { id: "3", name: "Beauty Line Launch", productType: "cosmetic", count: 8, createdAt: new Date() },
-];
+async function resolveDbUser(userId: string) {
+  const db = getDb();
+  if (!db) return null;
 
-export async function getProjectsAction(): Promise<{ success: boolean; data?: ProjectItem[]; error?: string }> {
+  let [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId));
+  if (!dbUser) {
+    const clerkUser = await currentUser();
+    const email = clerkUser?.emailAddresses?.[0]?.emailAddress || "member@zonex.app";
+    [dbUser] = await db
+      .insert(users)
+      .values({ clerkId: userId, email })
+      .returning();
+  }
+  return { db, dbUser };
+}
+
+export async function getProjectsAction(): Promise<{
+  success: boolean;
+  data?: ProjectItem[];
+  error?: string;
+}> {
   try {
     const { userId } = await auth();
     if (!userId) return { success: false, error: "Not authenticated" };
 
-    const db = getDb();
-    if (!db) {
-      return { success: true, data: DEFAULT_PROJECTS };
+    const resolved = await resolveDbUser(userId);
+    if (!resolved) {
+      return { success: true, data: [] };
     }
 
-    // Find or create user
-    let [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId));
-    if (!dbUser) {
-      [dbUser] = await db
-        .insert(users)
-        .values({
-          clerkId: userId,
-          email: "user@zonex.ai",
-        })
-        .returning();
-    }
-
+    const { db, dbUser } = resolved;
     const userProjects = await db
       .select()
       .from(projects)
@@ -60,30 +63,35 @@ export async function getProjectsAction(): Promise<{ success: boolean; data?: Pr
   } catch (err) {
     console.error("getProjectsAction error:", err);
     return {
-      success: true,
-      data: DEFAULT_PROJECTS,
+      success: false,
+      data: [],
+      error: "Could not load projects.",
     };
   }
 }
 
-export async function createProjectAction(name: string, productType: string = "general") {
+export async function createProjectAction(
+  name: string,
+  productType: string = "general"
+) {
   try {
     const { userId } = await auth();
     if (!userId) return { success: false, error: "Not authenticated" };
 
-    const db = getDb();
-    if (!db) {
-      return { success: true, id: generateId() };
+    const resolved = await resolveDbUser(userId);
+    if (!resolved) {
+      return {
+        success: true,
+        project: {
+          id: generateId(),
+          name,
+          productType,
+          createdAt: new Date(),
+        },
+      };
     }
 
-    let [dbUser] = await db.select().from(users).where(eq(users.clerkId, userId));
-    if (!dbUser) {
-      [dbUser] = await db
-        .insert(users)
-        .values({ clerkId: userId, email: "user@zonex.ai" })
-        .returning();
-    }
-
+    const { db, dbUser } = resolved;
     const [newProj] = await db
       .insert(projects)
       .values({
@@ -96,7 +104,10 @@ export async function createProjectAction(name: string, productType: string = "g
     return { success: true, project: newProj };
   } catch (err) {
     console.error("createProjectAction error:", err);
-    return { success: false, error: err instanceof Error ? err.message : "Failed to create project" };
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to create project",
+    };
   }
 }
 
@@ -113,6 +124,9 @@ export async function deleteProjectAction(id: string) {
     await db.delete(projects).where(eq(projects.id, id));
     return { success: true };
   } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : "Failed to delete project" };
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to delete project",
+    };
   }
 }

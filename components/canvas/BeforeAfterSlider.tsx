@@ -16,8 +16,8 @@ export function BeforeAfterSlider({
   afterLabel = "After",
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
 
   const updatePosition = useCallback((clientX: number) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -28,9 +28,9 @@ export function BeforeAfterSlider({
 
   const onMouseMove = useCallback(
     (e: React.MouseEvent) => {
-      if (dragging.current) updatePosition(e.clientX);
+      if (isDragging) updatePosition(e.clientX);
     },
-    [updatePosition]
+    [isDragging, updatePosition]
   );
   const onTouchMove = useCallback(
     (e: React.TouchEvent) => {
@@ -43,9 +43,9 @@ export function BeforeAfterSlider({
     <div
       ref={containerRef}
       className="comparison-slider"
-      onMouseDown={() => (dragging.current = true)}
-      onMouseUp={() => (dragging.current = false)}
-      onMouseLeave={() => (dragging.current = false)}
+      onMouseDown={() => setIsDragging(true)}
+      onMouseUp={() => setIsDragging(false)}
+      onMouseLeave={() => setIsDragging(false)}
       onMouseMove={onMouseMove}
       onTouchMove={onTouchMove}
       style={{ position: "relative", userSelect: "none", borderRadius: 12, overflow: "hidden" }}
@@ -65,7 +65,7 @@ export function BeforeAfterSlider({
           position: "absolute",
           inset: 0,
           clipPath: `inset(0 ${100 - position}% 0 0)`,
-          transition: dragging.current ? "none" : "clip-path 0.05s",
+          transition: isDragging ? "none" : "clip-path 0.05s",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -124,9 +124,9 @@ export function BeforeAfterSlider({
           position: "absolute",
           top: 10,
           left: 10,
-          background: "rgba(0,0,0,0.75)",
+          background: "rgba(9, 9, 11, 0.8)",
           backdropFilter: "blur(6px)",
-          border: "1px solid rgba(255,255,255,0.2)",
+          border: "1px solid var(--border-default)",
           borderRadius: 6,
           padding: "3px 10px",
           fontSize: "0.72rem",
@@ -142,12 +142,12 @@ export function BeforeAfterSlider({
           position: "absolute",
           top: 10,
           right: 10,
-          background: "#ffffff",
+          background: "var(--brand-500)",
           borderRadius: 6,
           padding: "3px 10px",
           fontSize: "0.72rem",
-          fontWeight: 700,
-          color: "#000000",
+          fontWeight: 600,
+          color: "#ffffff",
           pointerEvents: "none",
         }}
       >

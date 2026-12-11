@@ -1,7 +1,7 @@
 /**
  * Drizzle ORM Schema
  *
- * To run migrations after adding your real DATABASE_URL:
+ * To push schema changes:
  *   npx drizzle-kit push
  */
 
@@ -18,6 +18,7 @@ export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
   clerkId: text("clerk_id").notNull().unique(),
   email: text("email").notNull(),
+  role: text("role").notNull().default("user"), // "user" | "admin"
   plan: text("plan").notNull().default("free"),
   credits: integer("credits").notNull().default(20),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -59,4 +60,10 @@ export const brandPresets = pgTable("brand_presets", {
   name: text("name").notNull(),
   presetJson: json("preset_json").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const systemSettings = pgTable("system_settings", {
+  key: text("key").primaryKey(),
+  valueJson: json("value_json").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
